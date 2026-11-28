@@ -22,8 +22,8 @@ namespace NESCore.PPU
         // Test-only hook for render tests comparing the framebuffer output (see InternalsVisibleTo).
         internal byte[] FrameBuffer => _frameBuffer;
         private uint _cycles;
-        private int _scanlines;
-        private int _scanlineCycles;
+        private uint _scanlines;
+        private uint _scanlineCycles;
 
         private byte _ppuDataBus;
         private byte _dataBuffer;
@@ -216,6 +216,8 @@ namespace NESCore.PPU
 
             if (isRenderScanline || isPreRenderScanline)
             {
+                _spriteEvaluator.Tick(_scanlines, _scanlineCycles);
+                
                 if (renderingEnabled && _scanlineCycles is < 256 or >= 320 and < 336)
                 {
                     if (_scanlineCycles == 0)

@@ -39,7 +39,7 @@ public class BackgroundEvaluatorTests : TestBase
         var bgEvaluator = new BackgroundEvaluator(loopy, memory.Object, registers);
 
         // Tick through cycles 0..3 (cycle 3 is phase 3, AT fetch)
-        for (var cycle = 0; cycle <= 3; cycle++)
+        for (uint cycle = 0; cycle <= 3; cycle++)
         {
             bgEvaluator.Tick(cycle);
         }
@@ -67,7 +67,7 @@ public class BackgroundEvaluatorTests : TestBase
         var bgEvaluator = new BackgroundEvaluator(loopy, memory.Object, registers);
 
         // Tick through cycles 0..5 (phase 5 is PT low read)
-        for (var cycle = 0; cycle <= 5; cycle++)
+        for (uint cycle = 0; cycle <= 5; cycle++)
         {
             bgEvaluator.Tick(cycle);
         }
@@ -96,7 +96,7 @@ public class BackgroundEvaluatorTests : TestBase
 
         var bgEvaluator = new BackgroundEvaluator(loopy, memory.Object, registers);
 
-        for (var cycle = 0; cycle <= 7; cycle++)
+        for (uint cycle = 0; cycle <= 7; cycle++)
         {
             bgEvaluator.Tick(cycle);
         }
@@ -144,13 +144,13 @@ public class BackgroundEvaluatorTests : TestBase
         var bgEvaluator = new BackgroundEvaluator(loopy, memory.Object, registers);
 
         // Load tile in first 8 cycles (0..7)
-        for (var cycle = 0; cycle < 8; cycle++)
+        for (uint cycle = 0; cycle < 8; cycle++)
         {
             bgEvaluator.Tick(cycle);
         }
 
         // Shift 8 cycles so the loaded tile is shifted into the upper 8 bits
-        for (var cycle = 8; cycle < 16; cycle++)
+        for (uint cycle = 8; cycle < 16; cycle++)
         {
             bgEvaluator.Tick(cycle);
         }
@@ -231,7 +231,7 @@ public class BackgroundEvaluatorTests : TestBase
         memory.Setup(m => m.Read(0x3F03)).Returns(0x15); // palette 0, color 3 (attr byte 0)
 
         var bgEvaluator = new BackgroundEvaluator(loopy, memory.Object, registers);
-        for (var cycle = 0; cycle < 16; cycle++)
+        for (uint cycle = 0; cycle < 16; cycle++)
         {
             bgEvaluator.Tick(cycle);
         }
@@ -265,7 +265,7 @@ public class BackgroundEvaluatorTests : TestBase
         memory.Setup(m => m.Read(0x3F03)).Returns(0x15);
 
         var bgEvaluator = new BackgroundEvaluator(loopy, memory.Object, registers);
-        for (var cycle = 0; cycle < 16; cycle++)
+        for (uint cycle = 0; cycle < 16; cycle++)
         {
             bgEvaluator.Tick(cycle);   // load at 7; register full (11110000/10101010) at end of 15
         }
@@ -314,7 +314,7 @@ public class BackgroundEvaluatorTests : TestBase
 
         // Tick a tile's worth of cycles so the pattern loaded at Tick(7) shifts up to where
         // the pixel is read, then read the pixel back through the public API only.
-        for (var cycle = 0; cycle < 16; cycle++)
+        for (uint cycle = 0; cycle < 16; cycle++)
         {
             bgEvaluator.Tick(cycle);
         }
@@ -407,7 +407,7 @@ public class BackgroundEvaluatorTests : TestBase
 
         // Tick a tile's worth of cycles so the pattern loaded at Tick(7) shifts up to where
         // the pixel is read, then read the pixel back through the public API only.
-        for (var cycle = 0; cycle < 16; cycle++)
+        for (uint cycle = 0; cycle < 16; cycle++)
         {
             bgEvaluator.Tick(cycle);
         }

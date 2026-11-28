@@ -50,7 +50,7 @@
 
         public byte Read(ushort address)
         {
-            var mappingId = address / _sliceSize;
+            var mappingId = (address / _sliceSize) % _mappings.Count;
             var offset = (ushort)(address % _sliceSize);
             var romId = _mappings[mappingId];
             return _roms[romId].Read(offset);
@@ -68,7 +68,7 @@
 
         public virtual void Map(byte sliceId, int romId)
         {
-            _mappings[sliceId] = romId;
+            _mappings[sliceId] = romId % _roms.Count;
         }
 
         public byte LastBankId => (byte)(_roms.Count - 1);

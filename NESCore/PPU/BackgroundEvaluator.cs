@@ -15,7 +15,7 @@ public class BackgroundEvaluator(LoopyRegisters loopyRegisters, IPPUMemory ppuMe
     // The shift registers hold the next 16 pixels, so fine x indexes them from the top down
     private int CurrentPixelBitPosition => 15 - loopyRegisters.FineX;
 
-    public (bool opaque, Ppu.Color pixel) NextPixel(int scanlineCycles)
+    public (bool opaque, Ppu.Color pixel) NextPixel(uint scanlineCycles)
     {
         var paletteAddress = GetCurrentPixelPaletteAddress();
         var paletteId = ppuMemory.Read(paletteAddress) & 0x3F;
@@ -30,7 +30,7 @@ public class BackgroundEvaluator(LoopyRegisters loopyRegisters, IPPUMemory ppuMe
         return (showBg && GetBgColorPaletteId() != 0, bgPx);
     }
 
-    public void Tick(int scanlineCycles)
+    public void Tick(uint scanlineCycles)
     {
         MoveShiftRegisters();
     
