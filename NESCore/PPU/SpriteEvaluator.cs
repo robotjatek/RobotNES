@@ -8,11 +8,6 @@ public class SpriteEvaluator(IPPURegisters registers, IPPUMemory ppuMemory)
 
     public SpritePixelData[] SpriteScanlineBuffer { get; } = new SpritePixelData[256];
 
-    public void Tick(uint scanline, uint scanlineCycles)
-    {
-        
-    }
-
     public void EvaluateSprites(uint scanline)
     {
         // TODO: make it cycle correct: https://www.nesdev.org/wiki/PPU_sprite_evaluation#Details

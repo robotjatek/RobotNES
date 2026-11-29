@@ -26,13 +26,12 @@
         private readonly List<RomSlice> _roms = [];
         private readonly Dictionary<int, int> _mappings = new();
         private readonly int _sliceSize;
-        private readonly bool _isReadonly;
         public int NumberOfBanks => _roms.Count;
-        public bool IsReadonly => _isReadonly;
+        public bool IsReadonly { get; }
 
         public SlicedRom(int sliceSizeKb, byte[] rawBytes, bool isReadonly = true)
         {
-            _isReadonly = isReadonly;
+            IsReadonly = isReadonly;
             _sliceSize = sliceSizeKb * 1024;
             if (rawBytes.Length % _sliceSize != 0)
             {
@@ -58,7 +57,7 @@
         
         public void Write(ushort address, byte value)
         {
-            if (_isReadonly) return;
+            if (IsReadonly) return;
             
             var mappingId = address / _sliceSize;
             var offset = (ushort)(address % _sliceSize);

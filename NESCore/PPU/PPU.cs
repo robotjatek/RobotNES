@@ -15,7 +15,8 @@ namespace NESCore.PPU
         private readonly IPPUMemory _ppuMemory;
         private readonly ICartridge _cartridge;
         private readonly LoopyRegisters _loopyRegisters = new();
-        private readonly SpriteEvaluator _spriteEvaluator;
+        //private readonly SpriteEvaluator _spriteEvaluator;
+        private readonly SpriteEvaluator2 _spriteEvaluator;
         private readonly BackgroundEvaluator _backgroundEvaluator;
         internal LoopyRegisters Loopy => _loopyRegisters;
 
@@ -63,7 +64,7 @@ namespace NESCore.PPU
             _ppuMemory = ppuMemory;
             _cartridge = cartridge;
             _backgroundEvaluator = new BackgroundEvaluator(_loopyRegisters, _ppuMemory, _registers);
-            _spriteEvaluator = new SpriteEvaluator(registers, ppuMemory);
+            _spriteEvaluator = new SpriteEvaluator2(registers, ppuMemory);
             Array.Fill(_frameBuffer, (byte)0);
         }
         
@@ -216,13 +217,14 @@ namespace NESCore.PPU
 
             if (isRenderScanline || isPreRenderScanline)
             {
-                _spriteEvaluator.Tick(_scanlines, _scanlineCycles);
+                if (renderingEnabled)
+                    _spriteEvaluator.Tick(_scanlines, _scanlineCycles);
                 
                 if (renderingEnabled && _scanlineCycles is < 256 or >= 320 and < 336)
                 {
                     if (_scanlineCycles == 0)
                     {
-                        _spriteEvaluator.EvaluateSprites(_scanlines);
+                    //    _spriteEvaluator.EvaluateSprites(_scanlines);
                     }
 
                     // Only output pixels to the framebuffer on visible scanlines (0..239)
