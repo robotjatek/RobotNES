@@ -28,7 +28,7 @@ namespace NESCore.Mappers
             }
 
             Chr = chr;
-            PrgRam = new Ram(8);
+            PrgRam = new Ram(8); // TODO: persist if battery backed!
             
             prgRoms.Map(0, 0);
             if (prgRoms.NumberOfBanks == 1)

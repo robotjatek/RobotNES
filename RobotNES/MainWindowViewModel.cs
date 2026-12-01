@@ -1,6 +1,12 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
+using System.Runtime.CompilerServices;
+using System.Windows.Controls;
+using System.Windows.Input;
+using RobotNES.Settings;
 
 namespace RobotNES
 {
@@ -17,7 +23,7 @@ namespace RobotNES
         }
     }
 
-    public class MainWindowViewModel
+    public class MainWindowViewModel : INotifyPropertyChanged
     {
         public ObservableCollection<NesFile> NesFiles { get; private set; } = new ObservableCollection<NesFile>();
 
@@ -35,5 +41,19 @@ namespace RobotNES
             }
         }
 
+        public int SelectedSaveSlot { get; set; } = 1;
+
+        public ICommand SelectSaveSlot => new RelayCommand<string>((selected) =>
+        {
+            SelectedSaveSlot = int.Parse(selected ?? "0");
+            OnPropertyChanged(nameof(SelectedSaveSlot));
+        });
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
     }
 }

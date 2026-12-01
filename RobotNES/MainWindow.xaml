@@ -10,6 +10,9 @@
     <Window.DataContext>
         <local:MainWindowViewModel />
     </Window.DataContext>
+    <Window.Resources>
+        <local:SlotConverter x:Key="SlotConverter"/>
+    </Window.Resources>
 
     <Grid>
         <Grid.RowDefinitions>
@@ -22,6 +25,43 @@
                 <MenuItem Header="File">
                     <MenuItem Header="Save state" InputGestureText="F1"></MenuItem>
                     <MenuItem Header="Load state" InputGestureText="F3"></MenuItem>
+                    <MenuItem Header="Save slot">
+                        <MenuItem Command="{Binding SelectSaveSlot}" CommandParameter="1" Header="Slot 1"
+                                  IsCheckable="True"
+                                  IsChecked="{
+                                    Binding SelectedSaveSlot,
+                                    Converter={StaticResource SlotConverter}, ConverterParameter=1}">
+                        </MenuItem>
+                        
+                        <MenuItem Command="{Binding SelectSaveSlot}" CommandParameter="2" Header="Slot 2"
+                                  IsCheckable="True"
+                                  IsChecked="{
+                                    Binding SelectedSaveSlot,
+                                    Converter={StaticResource SlotConverter}, ConverterParameter=2}">
+                        </MenuItem>
+                        
+                        <MenuItem Command="{Binding SelectSaveSlot}" CommandParameter="3" Header="Slot 3"
+                                  IsCheckable="True"
+                                  IsChecked="{
+                                    Binding SelectedSaveSlot,
+                                    Converter={StaticResource SlotConverter}, ConverterParameter=3}">
+                        </MenuItem>
+                        
+                        <MenuItem Command="{Binding SelectSaveSlot}" CommandParameter="4" Header="Slot 4"
+                                  IsCheckable="True"
+                                  IsChecked="{
+                                    Binding SelectedSaveSlot,
+                                    Converter={StaticResource SlotConverter}, ConverterParameter=4}">
+                        </MenuItem>
+                        
+                        <MenuItem Command="{Binding SelectSaveSlot}" CommandParameter="5" Header="Slot 5"
+                                  IsCheckable="True"
+                                  IsChecked="{
+                                    Binding SelectedSaveSlot,
+                                    Converter={StaticResource SlotConverter}, ConverterParameter=5}">
+                        </MenuItem>
+                       
+                    </MenuItem>
                     <MenuItem Header="Settings" Click="OpenSettingsWindow"></MenuItem>
                     <MenuItem Header="Reset"></MenuItem>
                 </MenuItem>
