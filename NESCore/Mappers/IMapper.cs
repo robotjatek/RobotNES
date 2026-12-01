@@ -15,7 +15,7 @@
 
         SlicedRom Chr { get; }
         
-        Ram PrgRam { get; }
+        Ram? PrgRam { get; }
 
         bool TryRead(ushort address, out byte value);
 
