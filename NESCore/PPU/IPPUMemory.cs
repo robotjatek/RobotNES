@@ -2,11 +2,12 @@
 {
     public interface IPPUMemory
     {
-        void Write(UInt16 address, byte data);
-        byte Read(UInt16 address);
+        void Write(ushort address, byte data);
+        byte Read(ushort address);
         void OamWrite(byte address, byte data);
         byte OamRead(byte address);
         OamEntry GetOamEntry(int index);
         OamEntry GetOamEntryAtAddress(ushort address, int index);
+        ulong CurrentCycle { get; set; }
     }
 }

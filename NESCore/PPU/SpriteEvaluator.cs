@@ -8,7 +8,12 @@ public class SpriteEvaluator(IPPURegisters registers, IPPUMemory ppuMemory)
 
     public SpritePixelData[] SpriteScanlineBuffer { get; } = new SpritePixelData[256];
 
-    public void EvaluateSprites(int scanline)
+    public void Tick(uint scanline, uint scanlineCycles)
+    {
+        
+    }
+
+    public void EvaluateSprites(uint scanline)
     {
         // TODO: make it cycle correct: https://www.nesdev.org/wiki/PPU_sprite_evaluation#Details
         // TODO: other quirks like the internal n[0-63] (6 bits), m[0-3] (2 bits) variables
@@ -48,7 +53,7 @@ public class SpriteEvaluator(IPPURegisters registers, IPPUMemory ppuMemory)
             // Select the correct row from the pattern table
             var row = sprite.VerticalFlip ? height - 1 - (scanline - sprite.ScreenY) : scanline - sprite.ScreenY;
             var address = sprite.GetPatternTableAddress(registers.GetSpriteSize(),
-                registers.GetSpritePatternTableAddress(), row);
+                registers.GetSpritePatternTableAddress(), (int)row);
 
             var patternPlaneLow = ppuMemory.Read(address);
             var patternPlaneHigh = ppuMemory.Read((ushort)(address + 8));

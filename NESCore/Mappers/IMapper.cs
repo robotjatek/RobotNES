@@ -22,5 +22,9 @@
         void Write(ushort address, byte value);
         
         MirroringMode GetMirroring();
+
+        bool IrqPending => false;
+
+        void NotifyPpuAddress(ushort address, ulong ppuCycles) { }
     }
 }

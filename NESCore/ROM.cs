@@ -48,9 +48,9 @@
             }
         }
 
-        public byte Read(int address)
+        public byte Read(ushort address)
         {
-            var mappingId = address / _sliceSize;
+            var mappingId = (address / _sliceSize) % _mappings.Count;
             var offset = (ushort)(address % _sliceSize);
             var romId = _mappings[mappingId];
             return _roms[romId].Read(offset);
@@ -66,13 +66,19 @@
             _roms[romId].Write(offset, value);
         }
 
-        public void Map(byte sliceId, byte romId)
+        public virtual void Map(byte sliceId, int romId)
         {
-            _mappings[sliceId] = romId;
+            _mappings[sliceId] = romId % _roms.Count;
         }
 
         public byte LastBankId => (byte)(_roms.Count - 1);
     }
 
-    public class Ram(int sizeKb) : SlicedRom(sizeKb, new byte[sizeKb * 1024], false);
+    public class Ram(int sizeKb) : SlicedRom(sizeKb, new byte[sizeKb * 1024], false)
+    {
+        public override void Map(byte sliceId, int romId)
+        {
+            // Ram cannot be remapped
+        }
+    }
 }
