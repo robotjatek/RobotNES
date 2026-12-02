@@ -17,6 +17,18 @@ namespace NESCore
         public bool Running => _running;
 
         private volatile bool _running;
+        private volatile bool _paused;
+
+        /// <summary>
+        /// Pause keeps the frame loop (and thus frame delivery / VBlank) alive so the last
+        /// rendered frame stays on screen, but stops advancing the CPU. Unlike Stop() this does
+        /// NOT tear down emulation, so all state (RAM/CPU/PPU) is preserved for resume.
+        /// </summary>
+        public bool IsPaused
+        {
+            get => _paused;
+            set => _paused = value;
+        }
 
         private readonly ILogger _logger;
         private readonly IBUS _bus;
@@ -55,8 +67,17 @@ namespace NESCore
         {
             _nextFrameTimestamp = Stopwatch.GetTimestamp() + FrameIntervalTicks;
             _running = true;
+            // Keep spinning while running so VBlank/frame delivery continues (the paused screen
+            // stays visible). While paused we skip CPU work entirely - no emulation progress -
+            // but yield the thread. Stop() sets _running=false and the loop exits cleanly.
             while (_running)
             {
+                if (IsPaused)
+                {
+                    // Sleep (not SpinWait) so a paused game doesn't peg a core at 100%.
+                    Thread.Sleep(1);
+                    continue;
+                }
                 _cpu.RunInstruction();
             }
         }
@@ -70,6 +91,16 @@ namespace NESCore
         public void Start()
         {
             _running = true;
+        }
+
+        public void Pause()
+        {
+            _paused = true;
+        }
+
+        public void Resume()
+        {
+            _paused = false;
         }
 
         public void PressControllerButton(IController.Keys key)
