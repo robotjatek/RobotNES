@@ -70,8 +70,10 @@ namespace RobotNES
                     Vm.ScreenShotCommand.Execute(null);
                     return;
                 case Key.F1:
+                    Vm.SaveToCurrentSlot.Execute(null);
                     return;
                 case Key.F3:
+                    Vm.LoadFromCurrentSlot.Execute(null);
                     return;
             }
 

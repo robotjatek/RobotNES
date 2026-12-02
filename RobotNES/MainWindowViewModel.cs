@@ -113,6 +113,11 @@ namespace RobotNES
             Console.WriteLine(SelectedSaveSlot);
         });
 
+        public ICommand LoadFromCurrentSlot => new Command(() =>
+        {
+            Console.WriteLine(SelectedSaveSlot);
+        });
+
         public ICommand OpenSettingsWindow => new Command(() =>
         {
             var settings = new SettingsWindow();
