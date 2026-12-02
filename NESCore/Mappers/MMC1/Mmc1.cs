@@ -2,7 +2,6 @@ using Serilog;
 
 namespace NESCore.Mappers.MMC1;
 
-// TODO: support save ram
 // Metroid
 // Dr. Mario
 // Final Fantasy
@@ -46,7 +45,6 @@ public class Mmc1 : IMapper
         _getBus = getBus;
         _prgRoms = prgRoms;
         
-        //_pagedChr = new PagedChr(chr);
         Chr = chr;
         PrgRam = new Ram(8); // CPU $6000-$7FFF: 8 KiB PRG-RAM bank, (optional)
         _prgRoms.Map(0, 0);

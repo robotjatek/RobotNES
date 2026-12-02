@@ -211,12 +211,81 @@ namespace NESCoreTests.Unit.SaveState
             }
         }
 
+        // ---- Battery-backed SRAM persistence ----
+
+        [Fact]
+        public void NonBatteryCartNeverPersistsSram()
+        {
+            var ctx = BuildContext(battery: false); // BuildContext default: no battery
+            var path = SramStore.PathFor(ctx);
+            try
+            {
+                SramStore.HasPersistentSram(ctx).Should().BeFalse();
+                SramStore.FlushIfChanged(ctx, null).Should().BeNull();
+                File.Exists(path).Should().BeFalse();
+            }
+            finally
+            {
+                if (File.Exists(path)) File.Delete(path);
+            }
+        }
+
+        [Fact]
+        public void FlushTwiceWritesDiskOnlyOnce()
+        {
+            var ctx = BuildContext(battery: true);
+            var path = SramStore.PathFor(ctx);
+            try
+            {
+                ctx.Mapper.PrgRam!.RawBytes[0] = 0xAB;
+                ctx.Mapper.PrgRam.RawBytes[10] = 0xCD;
+
+                var afterFirst = SramStore.FlushIfChanged(ctx, null);
+                File.Exists(path).Should().BeTrue();
+                File.ReadAllBytes(path)[0].Should().Be(0xAB);
+
+                // No change since the returned snapshot => must not touch the disk.
+                var stamp = File.GetLastWriteTimeUtc(path);
+                var afterSecond = SramStore.FlushIfChanged(ctx, afterFirst);
+                File.GetLastWriteTimeUtc(path).Should().Be(stamp);
+                ReferenceEquals(afterSecond, afterFirst).Should().BeTrue();
+            }
+            finally
+            {
+                if (File.Exists(path)) File.Delete(path);
+            }
+        }
+
+        [Fact]
+        public void SramPersistsAcrossReload()
+        {
+            var name = $"robotnes_sramtest_{Guid.NewGuid():N}.nes";
+            var ctxA = BuildContext(romPath: name, battery: true);
+            var path = SramStore.PathFor(ctxA);
+            try
+            {
+                ctxA.Mapper.PrgRam!.RawBytes[100] = 0x5A;
+                SramStore.FlushIfChanged(ctxA, null);
+                File.Exists(path).Should().BeTrue();
+
+                // A fresh machine built from the same ROM restores SRAM before it runs.
+                var ctxB = BuildContext(romPath: name, battery: true);
+                ctxB.Mapper.PrgRam!.RawBytes[100].Should().Be(0); // zeroed on construct
+                SramStore.LoadInto(ctxB);
+                ctxB.Mapper.PrgRam.RawBytes[100].Should().Be(0x5A);
+            }
+            finally
+            {
+                if (File.Exists(path)) File.Delete(path);
+            }
+        }
+
         // Builds a minimal but real component graph (Mapper0 cartridge) so the manager has
         // concrete instances to serialize. Mirrors how NesSystem wires things up.
-        private SaveStateContext BuildContext(string romPath = "test-rom.nes")
+        private SaveStateContext BuildContext(string romPath = "test-rom.nes", bool battery = false)
         {
             // A hand-built 16-byte iNES header: magic, 2x 16K PRG banks, 1x 8K CHR bank,
-            // flags6/7 = 0 (mapper 0, vertical mirroring, no battery).
+            // flags6 (mapper 0, vertical mirroring, battery when requested)/7 = 0.
             var headerBytes = new byte[16];
             headerBytes[0] = (byte)'N';
             headerBytes[1] = (byte)'E';
@@ -224,6 +293,7 @@ namespace NESCoreTests.Unit.SaveState
             headerBytes[3] = 0x1A;
             headerBytes[4] = 2; // 16K PRG banks
             headerBytes[5] = 1; // 8K CHR banks
+            headerBytes[6] = (byte)(battery ? 0x02 : 0x00); // bit1 = BATTERY_RAM present
             var header = new CartridgeHeader(headerBytes);
 
             var prg = new SlicedRom(16, new byte[32 * 1024]);
@@ -242,7 +312,7 @@ namespace NESCoreTests.Unit.SaveState
             var registers = new Registers();
             var cpu = new Cpu(bus, registers, new CpuInstructions().InstructionSet, _logger);
 
-            return new SaveStateContext(romPath, header, registers, cpu, bus, memory, ppu, ppuMemory, apu,
+            return new SaveStateContext(romPath, cartridge, header, registers, cpu, bus, memory, ppu, ppuMemory, apu,
                 controller1, controller2, mapper);
         }
     }

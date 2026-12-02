@@ -258,6 +258,9 @@ namespace RobotNES
             system.FrameBufferReady -= RenderFrame;
             system.Apu.SamplesReady -= _audioPlayer.AddSamples;
             _audioPlayer.Clear();
+            // The emulation thread has exited, so this thread has sole ownership of PRG-RAM:
+            // flush any battery SRAM the ~1 Hz VBlank flush hasn't written yet.
+            system.FlushSramOnClose();
             IsEmulating = false;
             _logger.Information("Stopped");
         }

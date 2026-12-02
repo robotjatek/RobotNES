@@ -14,6 +14,7 @@ namespace NESCore.SaveState;
 /// </summary>
 public sealed class SaveStateContext(
     string romPath,
+    ICartridge cartridge,
     ICartridgeHeader header,
     Registers registers,
     Cpu cpu,
@@ -27,6 +28,8 @@ public sealed class SaveStateContext(
     IMapper mapper)
 {
     public string RomPath { get; } = romPath;
+    // Cartridge carries the header flags (battery presence) needed to gate SRAM persistence.
+    internal ICartridge Cartridge { get; } = cartridge;
     internal Registers Registers { get; } = registers;
     internal Cpu Cpu { get; } = cpu;
     internal Bus Bus { get; } = bus;

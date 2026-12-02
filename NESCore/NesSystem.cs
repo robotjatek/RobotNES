@@ -21,6 +21,16 @@ namespace NESCore
         {
             SaveStateManager.Load(name, context);
         }
+
+        /// <summary>
+        /// Flush battery SRAM to its sidecar if it changed since the last flush. Called from the
+        /// emulation thread at VBlank and from the UI thread at close/switch (after the
+        /// emu thread has stopped). Both run when the emulation thread owns PRG-RAM, so no lock.
+        /// </summary>
+        public void FlushSram() => _lastFlushedSram = SramStore.FlushIfChanged(context, _lastFlushedSram);
+
+        // Snapshot of SRAM as of the last flush, used to skip redundant disk writes.
+        private byte[]? _lastFlushedSram;
     }
     
     public delegate void FrameBufferReadyEvent(byte[] frameBuffer);
@@ -58,6 +68,8 @@ namespace NESCore
         private readonly IController _controller1;
         private long _nextFrameTimestamp;
         private static readonly long FrameIntervalTicks = Stopwatch.Frequency / 60;
+        // Counts VBlanks so the battery-SRAM flush fires ~1 Hz on the emulation thread.
+        private int _sramVblankTick;
 
         public NesSystem(string cartridgePath, ILogger logger)
         {
@@ -89,9 +101,13 @@ namespace NESCore
             _ppu.VBlank += OnVBlank;
 
             var context = new SaveStateContext(
-                cartridgePath, cartridge.Header, registers, cpu, bus, memory, ppu, ppuMemory, apu,
+                cartridgePath, cartridge, cartridge.Header, registers, cpu, bus, memory, ppu, ppuMemory, apu,
                 controller1, controller2, cartridge.Mapper);
             State = new SystemState(context);
+
+            // Battery-backed SRAM restore: must run before Run() so the game sees its saved
+            // save-game data on the very first frame. Missing file => silent no-op (zeroed RAM).
+            SramStore.LoadInto(context);
         }
 
         public void Run()
@@ -159,6 +175,14 @@ namespace NESCore
             _paused = false;
         }
 
+        /// <summary>
+        /// Final battery-SRAM flush at shutdown. The emulator thread must have already exited
+        /// (call after <see cref="Stop"/>'s thread joined) so this thread has sole ownership of
+        /// PRG-RAM. Compare-before-write means it writes only if the VBlank flushes missed a
+        /// change in the final sub-second window.
+        /// </summary>
+        public void FlushSramOnClose() => State.FlushSram();
+
         public void PressControllerButton(IController.Keys key)
         {
             _controller1.PressKey(key);
@@ -172,6 +196,14 @@ namespace NESCore
         private void OnVBlank(byte[] framebuffer)
         {
             FrameBufferReady?.Invoke(framebuffer);
+            // Battery SRAM: flush-once-per-second on the emulation thread. The emu thread owns
+            // PrgRam at this point, so the flush needs no lock; compare-before-write keeps it a
+            // no-op unless the game actually changed SRAM.
+            if (++_sramVblankTick >= 60)
+            {
+                _sramVblankTick = 0;
+                State.FlushSram();
+            }
             LimitFrameRate();
         }
 

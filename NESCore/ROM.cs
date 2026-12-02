@@ -80,6 +80,10 @@
 
         public byte LastBankId => (byte)(_roms.Count - 1);
 
+        // Battery-backed SRAM is persisted as a raw byte mirror (see SramStore). A cart's
+        // PrgRam is always a single 8 KiB slice, so the whole RAM is _roms[0].
+        internal byte[] RawBytes => _roms[0].RawBytes;
+
         // Save state: bank mappings must be restored (reads resolve banks through them), and
         // writable slices (RAM/CHR-RAM) carry content that is not reloadable from the ROM.
         internal void SaveState(SaveState.StateWriter w)
