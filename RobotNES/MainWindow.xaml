@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:RobotNES"
         mc:Ignorable="d"
         WindowStartupLocation="CenterScreen"
-        Title="{Binding Title}" Height="800" Width="730">
+        Title="{Binding Title}" Height="800" Width="770">
     <Window.DataContext>
         <local:MainWindowViewModel />
     </Window.DataContext>
@@ -25,7 +25,7 @@
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="9*"/>
+            <RowDefinition Height="20*"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -76,6 +76,7 @@
                        
                     </MenuItem>
                     <MenuItem Header="Settings" Command="{Binding OpenSettingsWindow}"></MenuItem>
+                    <MenuItem Header="Screenshot" InputGestureText="F12" Command="{Binding ScreenShotCommand}"></MenuItem>
                     <MenuItem Header="Reset"></MenuItem>
                 </MenuItem>
             </Menu>

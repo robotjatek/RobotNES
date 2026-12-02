@@ -52,11 +52,15 @@ namespace RobotNES
             base.OnPreviewKeyDown(e);
             if (!Vm.IsRunning) return;
 
-            if (e.Key == Key.Escape)
+            switch (e.Key)
             {
-                await Vm.Stop();
-                e.Handled = true;
-                return;
+                case Key.Escape:
+                    await Vm.Stop();
+                    e.Handled = true;
+                    return;
+                case Key.F12:
+                    Vm.ScreenShotCommand.Execute(null);
+                    break;
             }
 
             if (_keyMap.TryGetValue(e.Key, out var value))
