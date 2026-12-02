@@ -23,7 +23,7 @@
         <DockPanel Grid.Row="0" Name="contentPanel" Height="Auto" Focusable="True">
             <Menu DockPanel.Dock="Top">
                 <MenuItem Header="File">
-                    <MenuItem Header="Save state" InputGestureText="F1"></MenuItem>
+                    <MenuItem Header="Save state" InputGestureText="F1" Command="{Binding SaveToCurrentSlot}"></MenuItem>
                     <MenuItem Header="Load state" InputGestureText="F3"></MenuItem>
                     <MenuItem Header="Save slot">
                         <MenuItem Command="{Binding SelectSaveSlot}" CommandParameter="1" Header="Slot 1"

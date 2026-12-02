@@ -1,10 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
-using System.Windows.Controls;
 using System.Windows.Input;
 using RobotNES.Settings;
 
@@ -47,6 +45,11 @@ namespace RobotNES
         {
             SelectedSaveSlot = int.Parse(selected ?? "0");
             OnPropertyChanged(nameof(SelectedSaveSlot));
+        });
+
+        public ICommand SaveToCurrentSlot => new Command(() =>
+        {
+            Console.WriteLine(SelectedSaveSlot);
         });
 
         public event PropertyChangedEventHandler? PropertyChanged;
