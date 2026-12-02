@@ -80,7 +80,7 @@ namespace RobotNES
             }
         }
 
-        public int SelectedSaveSlot { get; set; } = 1;
+        public int SelectedSaveSlot { get; set; } = 0;
 
         // The ListView selection, surfaced so the double-click command can take it as its
         // parameter without any code-behind (see EventCommand).
@@ -95,9 +95,16 @@ namespace RobotNES
             }
         }
 
-        public ICommand SelectSaveSlot => new RelayCommand<string>((selected) =>
+        public ICommand SelectSaveSlot => new RelayCommand<string>(selected =>
         {
             SelectedSaveSlot = int.Parse(selected ?? "0");
+            OnPropertyChanged(nameof(SelectedSaveSlot));
+        });
+
+        public ICommand NextSaveSlot => new Command(() =>
+        {
+            var next = (SelectedSaveSlot + 1) % 5;
+            SelectedSaveSlot = next;
             OnPropertyChanged(nameof(SelectedSaveSlot));
         });
 

@@ -50,6 +50,14 @@ namespace RobotNES
         protected override async void OnPreviewKeyDown(KeyEventArgs e)
         {
             base.OnPreviewKeyDown(e);
+
+            switch (e.Key)
+            {
+                case Key.F2:
+                    Vm.NextSaveSlot.Execute(null);
+                    return;
+            }
+            
             if (!Vm.IsRunning) return;
 
             switch (e.Key)
@@ -60,7 +68,11 @@ namespace RobotNES
                     return;
                 case Key.F12:
                     Vm.ScreenShotCommand.Execute(null);
-                    break;
+                    return;
+                case Key.F1:
+                    return;
+                case Key.F3:
+                    return;
             }
 
             if (_keyMap.TryGetValue(e.Key, out var value))
