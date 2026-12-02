@@ -5,6 +5,7 @@ using NESCore.APU;
 using NESCore.Cartridge;
 using NESCore.CPU;
 using NESCore.CPU.Instructions;
+using NESCore.Mappers;
 using NESCore.PPU;
 
 using Serilog;
@@ -34,7 +35,11 @@ namespace NESCoreTests
         protected Mock<IController> _controller2 = new();
         protected Mock<IApu> _apu = new();
         protected Func<IBUS> _getBus = Mock.Of<IBUS>;
-        protected Mock<ICartridge> _cartridge = new();
+        
+        protected TestBase()
+        {
+            _mockCartridge.Setup(c => c.Mapper).Returns(new Mock<IMapper>().Object);
+        }
 
         protected static byte[] RandomBytePattern(int sizeInKilobytes)
         {
