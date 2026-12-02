@@ -118,4 +118,28 @@ public class BackgroundEvaluator(LoopyRegisters loopyRegisters, IPPUMemory ppuMe
 
         return (ushort)(colorIndex);
     }
+
+    internal void SaveState(SaveState.StateWriter w)
+    {
+        w.Write(_ntId);
+        w.Write(_attributeId);
+        w.Write(_patternLow);
+        w.Write(_patternHigh);
+        w.WriteUShort(_shiftRegisterHi);
+        w.WriteUShort(_shiftRegisterLo);
+        w.WriteUShort(_attributeRegisterLo);
+        w.WriteUShort(_attributeRegisterHi);
+    }
+
+    internal void LoadState(SaveState.StateReader r)
+    {
+        _ntId = r.ReadByte();
+        _attributeId = r.ReadByte();
+        _patternLow = r.ReadByte();
+        _patternHigh = r.ReadByte();
+        _shiftRegisterHi = r.ReadUShort();
+        _shiftRegisterLo = r.ReadUShort();
+        _attributeRegisterLo = r.ReadUShort();
+        _attributeRegisterHi = r.ReadUShort();
+    }
 }

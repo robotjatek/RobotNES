@@ -1,4 +1,4 @@
-﻿using Serilog;
+using Serilog;
 
 namespace NESCore.Mappers;
 
@@ -84,5 +84,21 @@ public class AoRom : IMapper
     {
         _prg.Map(0, (byte) bankId);
         _prg.Map(1, (byte)(bankId + 1));
+    }
+
+    public void SaveState(SaveState.StateWriter w)
+    {
+        Chr.SaveState(w);
+        PrgRam.SaveState(w);
+        _prg.SaveState(w);
+        w.Write(_mirrorMode);
+    }
+
+    public void LoadState(SaveState.StateReader r)
+    {
+        Chr.LoadState(r);
+        PrgRam.LoadState(r);
+        _prg.LoadState(r);
+        _mirrorMode = r.ReadBool();
     }
 }

@@ -1,4 +1,6 @@
-﻿namespace NESCore.Mappers
+﻿using NESCore.SaveState;
+
+namespace NESCore.Mappers
 {
     public interface IMapper
     {
@@ -26,5 +28,8 @@
         bool IrqPending => false;
 
         void NotifyPpuAddress(ushort address, ulong ppuCycles) { }
+        
+        void SaveState(StateWriter w) { }
+        void LoadState(StateReader r) { }
     }
 }

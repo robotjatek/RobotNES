@@ -161,6 +161,26 @@ public class LoopyRegisters
         return (ushort)(0x2000 | (V & 0x0FFF));
     }
 
+    internal void SetRawV(ushort value) => V = value;
+    internal void SetRawT(ushort value) => T = value;
+    internal void SetRawFineX(byte value) => FineX = value;
+
+    internal void SaveState(SaveState.StateWriter w)
+    {
+        w.WriteUShort(V);
+        w.WriteUShort(T);
+        w.Write(FineX);
+        w.Write(_latch);
+    }
+
+    internal void LoadState(SaveState.StateReader r)
+    {
+        SetRawV(r.ReadUShort());
+        SetRawT(r.ReadUShort());
+        SetRawFineX(r.ReadByte());
+        _latch = r.ReadBool();
+    }
+
     public ushort GetAttributeAddress()
     {
         // Fetch attribute table

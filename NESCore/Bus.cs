@@ -1,6 +1,7 @@
 ﻿using NESCore.APU;
 using NESCore.Cartridge;
 using NESCore.PPU;
+using NESCore.SaveState;
 
 using Serilog;
 
@@ -20,6 +21,10 @@ namespace NESCore
         private readonly IApu _apu;
         private readonly ILogger _logger;
         
+        private bool _lastNmiLine;
+        public bool NmiLatched { get; private set; }
+        public bool NmiReadyForCpu { get; private set; }
+        
         private readonly BusData _busData = new();
         
         private class BusData
@@ -31,6 +36,26 @@ namespace NESCore
                 Value = value;
                 return value;
             }
+
+            public void Load(byte value) => Value = value;
+        }
+
+        internal void SaveState(StateWriter w)
+        {
+            w.Write(Cycles);
+            w.Write(_lastNmiLine);
+            w.Write(NmiLatched);
+            w.Write(NmiReadyForCpu);
+            w.Write(_busData.Value);
+        }
+
+        internal void LoadState(StateReader r)
+        {
+            Cycles = r.ReadUInt();
+            _lastNmiLine = r.ReadBool();
+            NmiLatched = r.ReadBool();
+            NmiReadyForCpu = r.ReadBool();
+            _busData.Load(r.ReadByte());
         }
 
         public Bus(ICartridge cartridge, IMemory memory, IPPU ppu, IController controller1, IController controller2, IApu apu, ILogger logger)
@@ -241,10 +266,6 @@ namespace NESCore
             }
             _ppu.Write(mirroredAddress, data);
         }
-        
-        private bool _lastNmiLine;
-        public bool NmiLatched { get; private set; }
-        public bool NmiReadyForCpu { get; private set; }
         
         public void AcknowledgeNmi()
         {

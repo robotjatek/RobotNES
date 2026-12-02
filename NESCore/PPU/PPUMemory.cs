@@ -158,5 +158,21 @@ namespace NESCore.PPU
         {
             return address is >= 0x2000 and <= 0x3EFF;
         }
+
+        internal void SaveState(SaveState.StateWriter w)
+        {
+            w.WriteBytes(_memory);
+            w.WriteBytes(_paletteMemory);
+            w.WriteBytes(_oam);
+            w.WriteULong(CurrentCycle);
+        }
+
+        internal void LoadState(SaveState.StateReader r)
+        {
+            r.ReadBytes(_memory.Length).CopyTo(_memory, 0);
+            r.ReadBytes(_paletteMemory.Length).CopyTo(_paletteMemory, 0);
+            r.ReadBytes(_oam.Length).CopyTo(_oam, 0);
+            CurrentCycle = r.ReadULong();
+        }
     }
 }

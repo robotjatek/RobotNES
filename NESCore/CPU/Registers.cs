@@ -79,6 +79,30 @@
             }
         }
 
+        // Save state: _status is private (STATUS getter force-sets bit 5), so expose a
+        // raw writer for restore that bypasses that mask.
+        internal void SetRawStatus(byte value) => _status = value;
+
+        internal void SaveState(SaveState.StateWriter w)
+        {
+            w.WriteUShort(PC);
+            w.Write(A);
+            w.Write(X);
+            w.Write(Y);
+            w.Write(_status);
+            w.Write(SP);
+        }
+
+        internal void LoadState(SaveState.StateReader r)
+        {
+            PC = r.ReadUShort();
+            A = r.ReadByte();
+            X = r.ReadByte();
+            Y = r.ReadByte();
+            SetRawStatus(r.ReadByte());
+            SP = r.ReadByte();
+        }
+
         public void SetOverflowFlag(bool flag)
         {
             if (flag)

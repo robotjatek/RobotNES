@@ -20,11 +20,45 @@ public class TriangleChannel
         set
         {
             field = value;
-            if (!field)
+            if (!field && !_restoring)
             {
                 LenghtCounter = 0;
             }
         }
+    }
+
+    private bool _restoring;
+    internal void RestoreEnabled(bool value)
+    {
+        _restoring = true;
+        Enabled = value;
+        _restoring = false;
+    }
+
+    internal void SaveState(SaveState.StateWriter w)
+    {
+        w.Write(_halt);
+        w.WriteUShort(_timerPeriod);
+        w.WriteUShort(_timerValue);
+        w.WriteInt(_sequenceStep);
+        w.Write(_linearCounter);
+        w.Write(_linearReloadValue);
+        w.Write(_linearReload);
+        w.Write(LenghtCounter);
+        w.Write(Enabled);
+    }
+
+    internal void LoadState(SaveState.StateReader r)
+    {
+        _halt = r.ReadBool();
+        _timerPeriod = r.ReadUShort();
+        _timerValue = r.ReadUShort();
+        _sequenceStep = r.ReadInt();
+        _linearCounter = r.ReadByte();
+        _linearReloadValue = r.ReadByte();
+        _linearReload = r.ReadBool();
+        LenghtCounter = r.ReadByte();
+        RestoreEnabled(r.ReadBool());
     }
     
     private static readonly byte[] LengthCounterTable = [10, 254, 20, 2, 40, 4, 80, 6, 160, 8, 60, 10, 14, 12, 26, 14, 12, 16, 24, 18, 48, 20, 96, 22, 192, 24, 72, 26, 16, 28, 32, 30]; // from nesdev wiki

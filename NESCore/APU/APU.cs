@@ -20,6 +20,8 @@ namespace NESCore.APU
 
         private byte _status;
         
+        // Save state: _sampleTimer (double) is written directly; _prevInput/_prevOutput are
+        // declared later in this class but are still serialized here.
         private const double CpuCyclesPerSample = 1.789773 * 1000 * 1000 / 44100.0; // NTSC cpu clock
         private double _sampleTimer;
         private readonly float[] _sampleBuffer = new float[735]; // 44 100 Hz / 60 FPS = 735
@@ -256,5 +258,45 @@ namespace NESCore.APU
             _triangleChannel.TickLinearCounter();
             _noiseChannel.TickEnvelope();
         } 
+
+        internal void SaveState(SaveState.StateWriter w)
+        {
+            w.Write(_latch);
+            w.WriteUInt(_counter);
+            w.Write(_counterResetDelay);
+            w.Write(_clearIrqBit);
+            w.Write(_4StepMode);
+            w.Write(_irqInhibit);
+            w.Write(_status);
+            w.WriteDouble(_sampleTimer);
+            w.WriteUInt((uint)_sampleIndex);
+            w.WriteFloat(_prevInput);
+            w.WriteFloat(_prevOutput);
+            _pulseChannel1.SaveState(w);
+            _pulseChannel2.SaveState(w);
+            _triangleChannel.SaveState(w);
+            _noiseChannel.SaveState(w);
+            _dmcChannel.SaveState(w);
+        }
+
+        internal void LoadState(SaveState.StateReader r)
+        {
+            _latch = r.ReadBool();
+            _counter = r.ReadUInt();
+            _counterResetDelay = r.ReadInt();
+            _clearIrqBit = r.ReadBool();
+            _4StepMode = r.ReadBool();
+            _irqInhibit = r.ReadBool();
+            _status = r.ReadByte();
+            _sampleTimer = r.ReadDouble();
+            _sampleIndex = (int)r.ReadUInt();
+            _prevInput = r.ReadFloat();
+            _prevOutput = r.ReadFloat();
+            _pulseChannel1.LoadState(r);
+            _pulseChannel2.LoadState(r);
+            _triangleChannel.LoadState(r);
+            _noiseChannel.LoadState(r);
+            _dmcChannel.LoadState(r);
+        }
     }
 }

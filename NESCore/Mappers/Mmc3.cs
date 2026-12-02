@@ -1,4 +1,4 @@
-﻿using NESCore.Cartridge;
+using NESCore.Cartridge;
 using Serilog;
 
 namespace NESCore.Mappers;
@@ -301,5 +301,48 @@ public class Mmc3 : IMapper
     public IMapper.MirroringMode GetMirroring()
     {
         return _mirroringMode;
+    }
+
+    public void SaveState(SaveState.StateWriter w)
+    {
+        // Registers first (they drive UpdateBanks), then bank mappings, then volatile state.
+        w.WriteBytes(_bankRegisters);
+        w.Write(_registerId);
+        w.Write(_prgBankMode);
+        w.Write(_chrInversion);
+        w.Write((byte)_mirroringMode);
+        w.Write(_prgRamWriteProtect);
+        w.Write(_prgRamEnable);
+        PrgRam.SaveState(w);
+        _prg.SaveState(w);
+        Chr.SaveState(w);
+        w.Write(IrqPending);
+        w.Write(_irqLatch);
+        w.Write(_irqEnabled);
+        w.Write(_irqCounter);
+        w.Write(_irqReload);
+        w.Write(_lastA12);
+        w.WriteULong(_lastA12FallCycle);
+    }
+
+    public void LoadState(SaveState.StateReader r)
+    {
+        r.ReadBytes(_bankRegisters.Length).CopyTo(_bankRegisters, 0);
+        _registerId = r.ReadByte();
+        _prgBankMode = r.ReadBool();
+        _chrInversion = r.ReadBool();
+        _mirroringMode = (IMapper.MirroringMode)r.ReadByte();
+        _prgRamWriteProtect = r.ReadBool();
+        _prgRamEnable = r.ReadBool();
+        PrgRam.LoadState(r);
+        _prg.LoadState(r);
+        Chr.LoadState(r);
+        IrqPending = r.ReadBool();
+        _irqLatch = r.ReadByte();
+        _irqEnabled = r.ReadBool();
+        _irqCounter = r.ReadByte();
+        _irqReload = r.ReadBool();
+        _lastA12 = r.ReadBool();
+        _lastA12FallCycle = r.ReadULong();
     }
 }

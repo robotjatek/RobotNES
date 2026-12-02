@@ -27,11 +27,53 @@ public class NoiseChannel
         set
         {
             field = value;
-            if (!field)
+            if (!field && !_restoring)
             {
                 LengthCounter = 0;
             }
         }
+    }
+
+    private bool _restoring;
+    internal void RestoreEnabled(bool value)
+    {
+        _restoring = true;
+        Enabled = value;
+        _restoring = false;
+    }
+
+    internal void SaveState(SaveState.StateWriter w)
+    {
+        w.Write(LengthCounter);
+        w.WriteUShort(_shiftRegister);
+        w.Write(_volume);
+        w.Write(_constantMode);
+        w.Write(_envelopeStart);
+        w.Write(_envelopeCounter);
+        w.Write(_envelopeDivider);
+        w.Write(_halt);
+        w.Write(_periodicNoiseMode);
+        w.Write(_noisePeriod);
+        w.WriteUShort(_timerPeriod);
+        w.WriteUShort(_timerValue);
+        w.Write(Enabled);
+    }
+
+    internal void LoadState(SaveState.StateReader r)
+    {
+        LengthCounter = r.ReadByte();
+        _shiftRegister = r.ReadUShort();
+        _volume = r.ReadByte();
+        _constantMode = r.ReadBool();
+        _envelopeStart = r.ReadBool();
+        _envelopeCounter = r.ReadByte();
+        _envelopeDivider = r.ReadByte();
+        _halt = r.ReadBool();
+        _periodicNoiseMode = r.ReadBool();
+        _noisePeriod = r.ReadByte();
+        _timerPeriod = r.ReadUShort();
+        _timerValue = r.ReadUShort();
+        RestoreEnabled(r.ReadBool());
     }
 
     public void Write(ushort register, byte value)

@@ -80,7 +80,7 @@ namespace RobotNES
             }
         }
 
-        public int SelectedSaveSlot { get; set; } = 0;
+        public int SelectedSaveSlot { get; set; }
 
         // The ListView selection, surfaced so the double-click command can take it as its
         // parameter without any code-behind (see EventCommand).
@@ -110,13 +110,59 @@ namespace RobotNES
 
         public ICommand SaveToCurrentSlot => new Command(() =>
         {
-            Console.WriteLine(SelectedSaveSlot);
+            if (_nesSystem is null) return;
+            // Handshake pause: ensures the CPU thread is parked at an instruction boundary before
+            // Serialize reads shared state, so the snapshot is never torn.
+            _nesSystem.PauseAndAwaitQuiesce();
+            try
+            {
+                _nesSystem.State.Serialize(SaveStatePath());
+                _logger.Information("Saved to slot {Slot}", SelectedSaveSlot);
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Save failed for slot {Slot}", SelectedSaveSlot);
+            }
+            Resume();
         });
 
         public ICommand LoadFromCurrentSlot => new Command(() =>
         {
-            Console.WriteLine(SelectedSaveSlot);
+            if (_nesSystem is null) return;
+            var path = SaveStatePath();
+            if (!File.Exists(path))
+            {
+                _logger.Information("No save in slot {Slot}", SelectedSaveSlot);
+                return;
+            }
+            // Handshake pause: ensures the CPU thread is parked at an instruction boundary before
+            // Deserialize overwrites shared state, so the restore is never torn (SMB freeze race).
+            _nesSystem.PauseAndAwaitQuiesce();
+            try
+            {
+                _nesSystem.State.Deserialize(path);
+                _logger.Information("Loaded slot {Slot}", SelectedSaveSlot);
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Load failed for slot {Slot}", SelectedSaveSlot);
+                MessageBox.Show(ex.Message, "Load failed", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            Resume();
         });
+
+        private const string SavesDirectory = "saves";
+
+        // A save state is bound to one ROM (enforced by the header fingerprint), so the file
+        // name is derived from the loaded ROM plus the selected slot.
+        private string SaveStatePath()
+        {
+            if (!Directory.Exists(SavesDirectory))
+                Directory.CreateDirectory(SavesDirectory);
+            var rom = string.IsNullOrEmpty(SelectedItem?.Name) ? "rom" : SelectedItem!.Name;
+            var safe = string.Join("_", rom.Split(Path.GetInvalidFileNameChars()));
+            return Path.Combine(SavesDirectory, $"{safe}_{SelectedSaveSlot}.rns");
+        }
 
         public ICommand OpenSettingsWindow => new Command(() =>
         {
@@ -217,7 +263,7 @@ namespace RobotNES
         }
 
         // Fires on the emulation thread: PPU -> VBlank -> this handler. The WriteableBitmap
-        // has UI-thread affinity, so the copy is marshalled to the dispatcher.
+        // has UI-thread affinity, so the copy is marshaled to the dispatcher.
         private void RenderFrame(byte[] frameBuffer)
         {
             var dispatcher = Application.Current?.Dispatcher;
