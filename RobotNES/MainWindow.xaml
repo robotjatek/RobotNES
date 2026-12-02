@@ -62,7 +62,7 @@
                         </MenuItem>
                        
                     </MenuItem>
-                    <MenuItem Header="Settings" Click="OpenSettingsWindow"></MenuItem>
+                    <MenuItem Header="Settings" Command="{Binding OpenSettingsWindow}"></MenuItem>
                     <MenuItem Header="Reset"></MenuItem>
                 </MenuItem>
             </Menu>

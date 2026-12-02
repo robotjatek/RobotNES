@@ -52,6 +52,12 @@ namespace RobotNES
             Console.WriteLine(SelectedSaveSlot);
         });
 
+        public ICommand OpenSettingsWindow => new Command(() =>
+        {
+            var settings = new SettingsWindow();
+            settings.ShowDialog();
+        });
+
         public event PropertyChangedEventHandler? PropertyChanged;
 
         protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)

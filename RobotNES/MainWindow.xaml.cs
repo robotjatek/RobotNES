@@ -247,11 +247,5 @@ namespace RobotNES
                 Console.WriteLine(exception);
             }
         }
-
-        private void OpenSettingsWindow(object sender, RoutedEventArgs args)
-        {
-            var settings = new SettingsWindow();
-            settings.ShowDialog();
-        }
     }
 }
