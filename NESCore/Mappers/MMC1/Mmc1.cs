@@ -1,8 +1,7 @@
-﻿using Serilog;
+using Serilog;
 
 namespace NESCore.Mappers.MMC1;
 
-// TODO: support save ram
 // Metroid
 // Dr. Mario
 // Final Fantasy
@@ -46,7 +45,6 @@ public class Mmc1 : IMapper
         _getBus = getBus;
         _prgRoms = prgRoms;
         
-        //_pagedChr = new PagedChr(chr);
         Chr = chr;
         PrgRam = new Ram(8); // CPU $6000-$7FFF: 8 KiB PRG-RAM bank, (optional)
         _prgRoms.Map(0, 0);
@@ -218,6 +216,32 @@ public class Mmc1 : IMapper
     private ChrSwitchMode GetChrMode()
     {
         return (_controlRegister & 0x10) == 0 ? ChrSwitchMode._8Kib : ChrSwitchMode._4Kib;
+    }
+
+    public void SaveState(SaveState.StateWriter w)
+    {
+        w.Write(_controlRegister);
+        w.Write(_prgBank);
+        w.Write(_prgRamDisabled);
+        w.Write(_chrBank0);
+        w.Write(_chrBank1);
+        PrgRam.SaveState(w);
+        _prgRoms.SaveState(w);
+        Chr.SaveState(w);
+        _shiftRegister.SaveState(w);
+    }
+
+    public void LoadState(SaveState.StateReader r)
+    {
+        _controlRegister = r.ReadByte();
+        _prgBank = r.ReadByte();
+        _prgRamDisabled = r.ReadBool();
+        _chrBank0 = r.ReadByte();
+        _chrBank1 = r.ReadByte();
+        PrgRam.LoadState(r);
+        _prgRoms.LoadState(r);
+        Chr.LoadState(r);
+        _shiftRegister.LoadState(r);
     }
 
     private enum ChrSwitchMode

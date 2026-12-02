@@ -333,5 +333,33 @@ namespace NESCore.PPU
         }
         
         public bool NmiOutput => _registers.GetVBlankFlag() && _registers.GetEnableNMI();
+
+        internal void SaveState(SaveState.StateWriter w)
+        {
+            w.WriteUInt(_cycles);
+            w.WriteUInt(_scanlines);
+            w.WriteUInt(_scanlineCycles);
+            w.Write(_ppuDataBus);
+            w.Write(_dataBuffer);
+            w.Write(_oddFrame);
+            w.Write(_suppressVBlankThisFrame);
+            ((PPURegisters)_registers).SaveState(w);
+            _loopyRegisters.SaveState(w);
+            _backgroundEvaluator.SaveState(w);
+        }
+
+        internal void LoadState(SaveState.StateReader r)
+        {
+            _cycles = r.ReadUInt();
+            _scanlines = r.ReadUInt();
+            _scanlineCycles = r.ReadUInt();
+            _ppuDataBus = r.ReadByte();
+            _dataBuffer = r.ReadByte();
+            _oddFrame = r.ReadBool();
+            _suppressVBlankThisFrame = r.ReadBool();
+            ((PPURegisters)_registers).LoadState(r);
+            _loopyRegisters.LoadState(r);
+            _backgroundEvaluator.LoadState(r);
+        }
     }
 }

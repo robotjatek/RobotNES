@@ -125,5 +125,17 @@ namespace NESCore.CPU
                 _bus.PpuOamDma(_bus.Read(i));
             }
         }
+
+        internal void SaveState(SaveState.StateWriter w)
+        {
+            w.Write(_dma);
+            w.Write(_dmaCpuPage);
+        }
+
+        internal void LoadState(SaveState.StateReader r)
+        {
+            _dma = r.ReadBool();
+            _dmaCpuPage = r.ReadByte();
+        }
     }
 }

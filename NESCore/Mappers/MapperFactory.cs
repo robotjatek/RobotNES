@@ -59,6 +59,12 @@ namespace NESCore.Mappers
                     var prg = new SlicedRom(16, prgRoms);
                     return new AoRom(prg, chr, logger);
                 }
+                case 87:
+                {
+                    var chr = CreateChr(chrRoms);
+                    var prg =  new SlicedRom(16, prgRoms);
+                    return new J87(prg, chr, header, logger);
+                }
                 default:
                     throw new UnknownMapperException(header.MapperID);
             }

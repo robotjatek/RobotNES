@@ -51,4 +51,18 @@ public class ShiftRegister(Action<ushort, byte> action, Action resetAction)
             _remainingShift = 5;
         }
     }
+
+    internal void SaveState(SaveState.StateWriter w)
+    {
+        w.WriteInt(_remainingShift);
+        w.Write(_register);
+        w.WriteUInt(_lastCycle);
+    }
+
+    internal void LoadState(SaveState.StateReader r)
+    {
+        _remainingShift = r.ReadInt();
+        _register = r.ReadByte();
+        _lastCycle = r.ReadUInt();
+    }
 }

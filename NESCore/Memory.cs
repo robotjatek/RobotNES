@@ -13,5 +13,9 @@
         {
             _data[address] = value;
         }
+
+        internal void SaveState(SaveState.StateWriter w) => w.WriteBytes(_data);
+
+        internal void LoadState(SaveState.StateReader r) => r.ReadBytes(_data.Length).CopyTo(_data, 0);
     }
 }

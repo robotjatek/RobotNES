@@ -52,11 +52,65 @@ public class PulseChannel(bool channelOne)
         set
         {
             field = value;
-            if (!field)
+            // Only the runtime disable (status write) forces the length counter to zero;
+            // a save-state restore (RestoreEnabled) sets the backing field directly.
+            if (!field && !_restoring)
             {
                 LengthCounter = 0;
             }
         }
+    }
+
+    private bool _restoring;
+    internal void RestoreEnabled(bool value)
+    {
+        _restoring = true;
+        Enabled = value;
+        _restoring = false;
+    }
+
+    internal void SaveState(SaveState.StateWriter w)
+    {
+        w.Write(_mode);
+        w.Write(_volume);
+        w.WriteUShort(_timerPeriod);
+        w.WriteUShort(_timerValue);
+        w.Write(_dutyStep);
+        w.Write(_constantMode);
+        w.Write(_envelopeStart);
+        w.Write(_envelopeCounter);
+        w.Write(_envelopeDivider);
+        w.Write(_sweepEnable);
+        w.Write(_sweepPeriod);
+        w.Write(_sweepNegate);
+        w.Write(_sweepShift);
+        w.Write(_sweepReload);
+        w.Write(_sweepDivider);
+        w.Write(LengthCounter);
+        w.Write(_lengthHalt);
+        w.Write(Enabled);
+    }
+
+    internal void LoadState(SaveState.StateReader r)
+    {
+        _mode = r.ReadByte();
+        _volume = r.ReadByte();
+        _timerPeriod = r.ReadUShort();
+        _timerValue = r.ReadUShort();
+        _dutyStep = r.ReadByte();
+        _constantMode = r.ReadBool();
+        _envelopeStart = r.ReadBool();
+        _envelopeCounter = r.ReadByte();
+        _envelopeDivider = r.ReadByte();
+        _sweepEnable = r.ReadBool();
+        _sweepPeriod = r.ReadByte();
+        _sweepNegate = r.ReadBool();
+        _sweepShift = r.ReadByte();
+        _sweepReload = r.ReadBool();
+        _sweepDivider = r.ReadByte();
+        LengthCounter = r.ReadByte();
+        _lengthHalt = r.ReadBool();
+        RestoreEnabled(r.ReadBool());
     }
 
     public void Write(ushort register, byte value)

@@ -6,49 +6,121 @@
         xmlns:local="clr-namespace:RobotNES"
         mc:Ignorable="d"
         WindowStartupLocation="CenterScreen"
-        Title="RobotNES" Height="800" Width="730">
+        Title="{Binding Title}" Height="800" Width="770">
     <Window.DataContext>
         <local:MainWindowViewModel />
     </Window.DataContext>
+    <Window.Resources>
+        <local:SlotConverter x:Key="SlotConverter"/>
+        <!-- Visibility driven by DataTriggers (default Visible, collapsed while a ROM runs) so it
+             re-evaluates on property change; avoids the stale-snapshot converter+auto-height bug. -->
+        <Style x:Key="RomListStyle" TargetType="ListView">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsEmulating}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="9*"/>
+            <RowDefinition Height="20*"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <DockPanel Grid.Row="0" Name="contentPanel" Height="Auto" Focusable="True">
-            <Menu DockPanel.Dock="Top">
+        <Grid Grid.Row="0" Focusable="True">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Menu Grid.Row="0">
                 <MenuItem Header="File">
-                    <MenuItem Header="Save state" InputGestureText="F1"></MenuItem>
+                    <MenuItem Header="Save state" InputGestureText="F1" Command="{Binding SaveToCurrentSlot}"></MenuItem>
                     <MenuItem Header="Load state" InputGestureText="F3"></MenuItem>
-                    <MenuItem Header="Settings" Click="OpenSettingsWindow"></MenuItem>
+                    <MenuItem Header="Save slot" InputGestureText="F2">
+                        <MenuItem Command="{Binding SelectSaveSlot}" CommandParameter="0" Header="Slot 1"
+                                  IsCheckable="True"
+                                  IsChecked="{
+                                    Binding SelectedSaveSlot,
+                                    Converter={StaticResource SlotConverter}, ConverterParameter=0}">
+                        </MenuItem>
+                        
+                        <MenuItem Command="{Binding SelectSaveSlot}" CommandParameter="1" Header="Slot 2"
+                                  IsCheckable="True"
+                                  IsChecked="{
+                                    Binding SelectedSaveSlot,
+                                    Converter={StaticResource SlotConverter}, ConverterParameter=1}">
+                        </MenuItem>
+                        
+                        <MenuItem Command="{Binding SelectSaveSlot}" CommandParameter="2" Header="Slot 3"
+                                  IsCheckable="True"
+                                  IsChecked="{
+                                    Binding SelectedSaveSlot,
+                                    Converter={StaticResource SlotConverter}, ConverterParameter=2}">
+                        </MenuItem>
+                        
+                        <MenuItem Command="{Binding SelectSaveSlot}" CommandParameter="3" Header="Slot 4"
+                                  IsCheckable="True"
+                                  IsChecked="{
+                                    Binding SelectedSaveSlot,
+                                    Converter={StaticResource SlotConverter}, ConverterParameter=3}">
+                        </MenuItem>
+                        
+                        <MenuItem Command="{Binding SelectSaveSlot}" CommandParameter="4" Header="Slot 5"
+                                  IsCheckable="True"
+                                  IsChecked="{
+                                    Binding SelectedSaveSlot,
+                                    Converter={StaticResource SlotConverter}, ConverterParameter=4}">
+                        </MenuItem>
+                       
+                    </MenuItem>
+                    <MenuItem Header="Settings" Command="{Binding OpenSettingsWindow}"></MenuItem>
+                    <MenuItem Header="Screenshot" InputGestureText="F12" Command="{Binding ScreenShotCommand}"></MenuItem>
                     <MenuItem Header="Reset"></MenuItem>
                 </MenuItem>
             </Menu>
-            <ListView DockPanel.Dock="Top" Name="fileListView" ItemsSource="{Binding NesFiles}" Height="Auto" VerticalAlignment="Stretch">
-                <ListView.ItemContainerStyle>
-                    <Style TargetType="{x:Type ListViewItem}">
-                        <EventSetter Event="MouseDoubleClick" Handler="ListViewItem_MouseDoubleClick" />
-                    </Style>
-                </ListView.ItemContainerStyle>
-
+            
+            <ListView Grid.Row="1"
+                      ItemsSource="{Binding NesFiles}"
+                      Style="{StaticResource RomListStyle}"
+                      ScrollViewer.CanContentScroll="False"
+                      VirtualizingPanel.IsVirtualizing="False"
+                      SelectionMode="Single"
+                      SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                      local:EventCommand.Command="{Binding OpenFileCommand}"
+                      local:EventCommand.RequiresRowHit="True"
+                      local:EventCommand.CommandParameter="{local:BindingHelperBinding {Binding SelectedItem}}">
+                <!-- Double-click -> command via the EventCommand attached property. WPF has no
+                     double-click InputBinding gesture and won't bind attached properties directly,
+                     so the parameter rides a Freezable (BindingHelper) that inherits DataContext. -->
                 <ListView.View>
                     <GridView>
-                        <GridViewColumn Header="Name" DisplayMemberBinding="{Binding Name}" />
-                        <GridViewColumn Header="Path" DisplayMemberBinding="{Binding Path}" />
+                        <GridViewColumn Header="Name" Width="Auto" DisplayMemberBinding="{Binding Name}"/>
+                        <GridViewColumn Header="Path" Width="Auto" DisplayMemberBinding="{Binding Path}"/>
                     </GridView>
                 </ListView.View>
             </ListView>
-        </DockPanel>
-        
+            <local:NearestScalingImage Grid.Row="1" Source="{Binding FrameBuffer}" Stretch="Uniform" Margin="0">
+                <local:NearestScalingImage.Style>
+                    <Style TargetType="local:NearestScalingImage">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsEmulating}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </local:NearestScalingImage.Style>
+            </local:NearestScalingImage>
+        </Grid>
+
         <Grid Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <Button x:Name="StopButton" Click="Stop_Click" Grid.Column="0">Stop</Button>
-            <Button x:Name="ScreenshotButton" Click="Screenshot_OnClick" Grid.Column="1">Screenshot</Button>
+            <Button Command="{Binding StopCommand}" Grid.Column="0">Stop</Button>
+            <Button Command="{Binding ScreenShotCommand}" Grid.Column="1">Screenshot</Button>
         </Grid>
     </Grid>
 </Window>

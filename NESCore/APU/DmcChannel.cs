@@ -28,8 +28,11 @@ public class DmcChannel(Func<ushort, byte> busRead, Action<int>? stallCpu)
 
     public bool Enabled
     {
+        get => _enabled;
         set
         {
+            _enabled = value;
+            if (_restoring) return; // restore writes the raw flag; no side effects
             IrqFlag = false;
             if (!value)
             {
@@ -41,6 +44,53 @@ public class DmcChannel(Func<ushort, byte> busRead, Action<int>? stallCpu)
                 FillSampleBuffer();
             }
         }
+    }
+
+    private bool _enabled;
+    private bool _restoring;
+
+    internal void SaveState(SaveState.StateWriter w)
+    {
+        w.Write(_output);
+        w.WriteUShort(_timerValue);
+        w.WriteUShort(_timerPeriod);
+        w.Write(_loop);
+        w.Write(_irqEnabled);
+        w.Write(_isFetching);
+        w.WriteUShort(_startAddress);
+        w.WriteUShort(_currentAddress);
+        w.WriteUShort(_sampleLength);
+        w.WriteUShort(BytesRemaining);
+        w.Write(IrqFlag);
+        w.Write(_sampleBufferEmpty);
+        w.Write(_sampleBuffer);
+        w.Write(_shiftRegister);
+        w.WriteInt(_remainingBits);
+        w.Write(_silence);
+        w.Write(_enabled);
+    }
+
+    internal void LoadState(SaveState.StateReader r)
+    {
+        _restoring = true;
+        _output = r.ReadByte();
+        _timerValue = r.ReadUShort();
+        _timerPeriod = r.ReadUShort();
+        _loop = r.ReadBool();
+        _irqEnabled = r.ReadBool();
+        _isFetching = r.ReadBool();
+        _startAddress = r.ReadUShort();
+        _currentAddress = r.ReadUShort();
+        _sampleLength = r.ReadUShort();
+        BytesRemaining = r.ReadUShort();
+        IrqFlag = r.ReadBool();
+        _sampleBufferEmpty = r.ReadBool();
+        _sampleBuffer = r.ReadByte();
+        _shiftRegister = r.ReadByte();
+        _remainingBits = r.ReadInt();
+        _silence = r.ReadBool();
+        _enabled = r.ReadBool();
+        _restoring = false;
     }
 
     private void RestartSample()

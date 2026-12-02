@@ -6,9 +6,10 @@ namespace RobotNES
 {
     internal class NearestScalingImage : Image
     {
-        public NearestScalingImage(WriteableBitmap source) : base()
+        // Parameterless ctor: required so this control can be declared in XAML and have its
+        // Source set by a binding (the bitmap is a ViewModel property, not a ctor argument).
+        public NearestScalingImage() : base()
         {
-            Source = source;
         }
 
         protected override void OnRender(DrawingContext dc)

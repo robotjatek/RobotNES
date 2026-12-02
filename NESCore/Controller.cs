@@ -12,7 +12,7 @@ namespace NESCore
      * 6 - Left
      * 7 - Right
      */
-    internal class Controller : IController
+    public class Controller : IController
     {
         private readonly ILogger _logger;
         private byte _buttonStates;
@@ -54,6 +54,20 @@ namespace NESCore
         {
             _strobe = (value & 0x1) == 1;
             CopyStateToShiftRegister();
+        }
+
+        internal void SaveState(SaveState.StateWriter w)
+        {
+            w.Write(_buttonStates);
+            w.Write(_shift);
+            w.Write(_strobe);
+        }
+
+        internal void LoadState(SaveState.StateReader r)
+        {
+            _buttonStates = r.ReadByte();
+            _shift = r.ReadByte();
+            _strobe = r.ReadBool();
         }
         
         private void CopyStateToShiftRegister()

@@ -169,5 +169,21 @@
             return (Mask & PPUMaskFlagPositions.EMPHASIZE_BLUE) > 0;
         }
         #endregion
+
+        internal void SaveState(SaveState.StateWriter w)
+        {
+            w.Write(Status);
+            w.Write(Control);
+            w.Write(OAMAddress);
+            w.Write(Mask);
+        }
+
+        internal void LoadState(SaveState.StateReader r)
+        {
+            Status = r.ReadByte();
+            Control = r.ReadByte();
+            OAMAddress = r.ReadByte();
+            Mask = r.ReadByte();
+        }
     }
 }

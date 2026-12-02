@@ -1,4 +1,4 @@
-﻿using NESCore.Cartridge;
+using NESCore.Cartridge;
 using Serilog;
 
 namespace NESCore.Mappers
@@ -80,6 +80,18 @@ namespace NESCore.Mappers
                 MIRRORING.VERTICAL => IMapper.MirroringMode.Vertical,
                 _ => throw new Exception("Unsupported mirroring mode.")
             };
+        }
+
+        public void SaveState(SaveState.StateWriter w)
+        {
+            Chr.SaveState(w);
+            PrgRam.SaveState(w);
+        }
+
+        public void LoadState(SaveState.StateReader r)
+        {
+            Chr.LoadState(r);
+            PrgRam.LoadState(r);
         }
     }
 }
