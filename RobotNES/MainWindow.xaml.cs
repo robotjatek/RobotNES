@@ -46,7 +46,7 @@ namespace RobotNES
             {Key.Enter, IController.Keys.START},
             {Key.Space, IController.Keys.SELECT}
         };
-
+        
         protected override async void OnPreviewKeyDown(KeyEventArgs e)
         {
             base.OnPreviewKeyDown(e);
@@ -56,8 +56,16 @@ namespace RobotNES
                 case Key.F2:
                     Vm.NextSaveSlot.Execute(null);
                     return;
+                case Key.Enter:
+                {
+                    if (Vm.IsNotEmulating)
+                    {
+                        Vm.OpenFileCommand.Execute(Vm.SelectedItem);
+                    }
+                    break;
+                }
             }
-            
+
             if (!Vm.IsRunning) return;
 
             switch (e.Key)
