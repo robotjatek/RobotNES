@@ -204,22 +204,35 @@ namespace RobotNES
             _ = Stop();
         });
 
-        private const string ScreenshotsDirectory = "screenshots";
+        private const string ScreenshotsDirectory = "screenshots"; 
         public ICommand ScreenShotCommand => new Command(() =>
         {
             if (_nesSystem?.Running != true) return;
-            
+
             if (!Directory.Exists(ScreenshotsDirectory))
             {
                 Directory.CreateDirectory(ScreenshotsDirectory);
             }
-            var time = DateTime.Now;
-            var filePath = $"{ScreenshotsDirectory}/screenshot_{time:yyyy-MM-dd_HH-mm-ss}.png";
+
+            const int scale = 5;
+            var width = FrameBuffer.PixelWidth * scale;
+            var height = FrameBuffer.PixelHeight * scale;
+
+            var image = new System.Windows.Controls.Image { Source = FrameBuffer, Width = width, Height = height };
+            RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);
+            image.Measure(new Size(width, height));
+            image.Arrange(new Rect(0, 0, width, height));
+
+            var renderTarget = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+            renderTarget.Render(image);
+
+            var filePath = Path.Combine(ScreenshotsDirectory, $"screenshot_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.png");
             using var stream = new FileStream(filePath, FileMode.Create);
             var encoder = new PngBitmapEncoder();
-            encoder.Frames.Add(BitmapFrame.Create(FrameBuffer));
+            encoder.Frames.Add(BitmapFrame.Create(renderTarget));
             encoder.Save(stream);
         });
+
 
         /// <summary>
         /// Forwards a controller button from the view (keyboard/gamepad) to the running system.

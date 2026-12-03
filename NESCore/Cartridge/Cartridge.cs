@@ -1,5 +1,4 @@
 ﻿using NESCore.Mappers;
-//TODO: PRG RAM
 
 namespace NESCore.Cartridge
 {
