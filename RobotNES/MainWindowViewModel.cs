@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -12,16 +13,21 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using NESCore;
+using NESCore.Cartridge;
 using RobotNES.Settings;
 using Serilog;
 
 namespace RobotNES
 {
-    public class NesFile(string path, string name)
+    public class NesFile(string path, string name, string mapper, bool supported)
     {
-        public string Path { get; init; } = path;
+        public string Path => path;
 
-        public string Name { get; init; } = name;
+        public string Name => name;
+
+        public string Mapper => mapper;
+        
+        public bool Supported => supported;
     }
 
     public sealed class MainWindowViewModel : INotifyPropertyChanged
@@ -65,18 +71,33 @@ namespace RobotNES
             }
         } = "RobotNES";
 
+        private readonly Dictionary<int, string> _mappers = new()
+        {
+            { 0, "NROM" },
+            { 1, "MMC1" },
+            { 2, "UNROM" },
+            { 3, "CNROM" },
+            { 4, "MMC3" },
+            { 7, "AOROM" },
+            { 87, "J87" },
+        };
+
         public MainWindowViewModel()
         {
             _logger = CreateLogger();
             var romsPath = Path.Combine(Environment.CurrentDirectory, "ROMs");
-            if (Directory.Exists(romsPath))
+            if (!Directory.Exists(romsPath)) return;
+            
+            var directory = new DirectoryInfo(romsPath);
+            var nesFiles = directory.GetFiles("*.nes", SearchOption.TopDirectoryOnly);
+            foreach (var nesFile in nesFiles)
             {
-                var directory = new DirectoryInfo(romsPath);
-                var nesFiles = directory.GetFiles("*.nes", SearchOption.TopDirectoryOnly);
-                foreach (var nesFile in nesFiles)
-                {
-                    NesFiles.Add(new NesFile(nesFile.FullName, nesFile.Name));
-                }
+                var rawBytes = File.ReadAllBytes(nesFile.FullName);
+                var header = new CartridgeHeader(rawBytes.AsSpan()[..16]);
+                if (!header.IsValid) continue;
+                
+                var mapper = _mappers.GetValueOrDefault(header.MapperID) ?? "Unknown";
+                NesFiles.Add(new NesFile(nesFile.FullName, nesFile.Name, $"{mapper} ({header.MapperID})", _mappers.ContainsKey(header.MapperID)));
             }
         }
 

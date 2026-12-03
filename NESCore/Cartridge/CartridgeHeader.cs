@@ -80,22 +80,27 @@
 
     public class CartridgeHeader : ICartridgeHeader
     {
-        public string MAGIC { get; private set; }
+        public string MAGIC { get; }
 
-        public byte NumberOf16kROMBanks { get; private set; }
+        public byte NumberOf16kROMBanks { get; }
 
-        public byte NumberOf8kVROMBanks { get; private set; }
+        public byte NumberOf8kVROMBanks { get; }
 
-        public FLAGS FLAGS { get; private set; }
+        public FLAGS FLAGS { get; }
 
-        public int MapperID { get; private set; }
+        public int MapperID { get; }
 
-        public byte NumberOf8kRAMBanks { get; private set; }
-        public bool IsPAL { get; private set; }
+        public byte NumberOf8kRAMBanks { get; }
+        
+        public bool IsPAL { get; }
+        
+        public bool IsValid { get; }
 
         public CartridgeHeader(ReadOnlySpan<byte> rawBytes)
         {
-            MAGIC = System.Text.Encoding.UTF8.GetString(rawBytes[0..4]);
+            var rawMagic = rawBytes[..4];
+            MAGIC = System.Text.Encoding.UTF8.GetString(rawMagic);
+            IsValid = rawMagic.SequenceEqual(ValidHeader);
 
             NumberOf16kROMBanks = rawBytes[4];
             NumberOf8kVROMBanks = rawBytes[5];
@@ -105,5 +110,7 @@
             NumberOf8kRAMBanks = rawBytes[8] != 0 ? rawBytes[8] : (byte)1; // The iNES wiki states value 0 should be considered 1 for compatibility reasons. Also states that this field is rarely used
             IsPAL = (rawBytes[9] & 0x3) > 0;
         }
+
+        private static readonly byte[] ValidHeader = [0x4e, 0x45, 0x53, 0x1A];
     }
 }
