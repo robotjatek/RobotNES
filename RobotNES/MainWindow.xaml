@@ -31,8 +31,8 @@
             <Menu Grid.Row="0">
                 <MenuItem Header="File">
                     <MenuItem Header="Stop" InputGestureText="Esc" Command="{Binding StopCommand}" IsEnabled="{Binding IsEmulating}"></MenuItem>
-                    <MenuItem Header="Save state" InputGestureText="F1" Command="{Binding SaveToCurrentSlot}"></MenuItem>
-                    <MenuItem Header="Load state" InputGestureText="F3"></MenuItem>
+                    <MenuItem Header="Save state" InputGestureText="F1" Command="{Binding SaveToCurrentSlot}" IsEnabled="{Binding IsEmulating}"></MenuItem>
+                    <MenuItem Header="Load state" InputGestureText="F3" Command="{Binding LoadFromCurrentSlot}" IsEnabled="{Binding IsEmulating}"></MenuItem>
                     <MenuItem Header="Save slot" InputGestureText="F2">
                         <MenuItem Command="{Binding SelectSaveSlot}" CommandParameter="0" Header="Slot 1"
                                   IsCheckable="True"
@@ -71,7 +71,7 @@
                        
                     </MenuItem>
                     <MenuItem Header="Settings" Command="{Binding OpenSettingsWindow}"></MenuItem>
-                    <MenuItem Header="Screenshot" InputGestureText="F12" Command="{Binding ScreenShotCommand}"></MenuItem>
+                    <MenuItem Header="Screenshot" InputGestureText="F12" Command="{Binding ScreenShotCommand}" IsEnabled="{Binding IsEmulating}"></MenuItem>
                     <MenuItem Header="Reset"></MenuItem>
                 </MenuItem>
             </Menu>
