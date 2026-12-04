@@ -643,5 +643,31 @@
             var operand = AddressingImmediate(bus, registers).Value;
             LXA(operand, registers);
         }
+
+        /// <summary>
+        /// Sets X to {(A AND X) - operand without borrow}, and updates NZC.
+        /// (A AND X) - oper -> X
+        /// </summary>
+        private static void AXS(byte operand, IRegisters registers)
+        {
+            var and = (byte)(registers.A & registers.X);
+            var diff = and - operand;
+            registers.SetCarryFlag(diff >= 0);
+
+            var value = (byte) diff;
+            registers.X = value;
+            registers.SetNegativeFlag((byte)(value & 0x80) != 0);
+            registers.SetZeroFlag(value == 0);
+        }
+
+        /// <summary>
+        /// Sets X to {(A AND X) - #value without borrow}, and updates NZC.
+        /// (A AND X) - oper -> X
+        /// </summary>
+        private static void AXS_IMM(IBUS bus, IRegisters registers)
+        {
+            var operand = AddressingImmediate(bus, registers).Value;
+            AXS(operand, registers);
+        }
     }
 }

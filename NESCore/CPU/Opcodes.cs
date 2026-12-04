@@ -58,6 +58,7 @@
         public const int ARR_IMM = 0x6B;
         public const int ANE_IMM = 0x8B;
         public const int LXA_IMM = 0xAB;
+        public const int AXS_IMM = 0xCB;
         #endregion
 
         #region Transfer

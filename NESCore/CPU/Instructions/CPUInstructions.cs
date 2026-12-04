@@ -267,6 +267,7 @@
             instructions[Opcodes.ARR_IMM] = ARR_IMM;
             instructions[Opcodes.ANE_IMM] = ANE_IMM;
             instructions[Opcodes.LXA_IMM] = LXA_IMM;
+            instructions[Opcodes.AXS_IMM] = AXS_IMM;
         }
 
         // Burn one-cycle reading from the bus at the current PC without incrementing it
