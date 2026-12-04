@@ -54,19 +54,19 @@ namespace NESCore.CPU
             var instructionCode = Fetch();
             var irqEnabledBeforeInstruction = !_registers.GetInterruptDisableFlag();
             var instruction = _instructions[instructionCode];
-            if (instructionCode is Opcodes.BRK or Opcodes.RTI)
-            {
-                irqEnabledBeforeInstruction = !_registers.GetInterruptDisableFlag();
-            }
-            
-            _irqPending = _bus.Irq && irqEnabledBeforeInstruction;
-
             if (_logger.IsEnabled(LogEventLevel.Debug))
             {
                 _logger.Debug("{RegistersPc:X4} {InstructionCode:X2}", _registers.PC - 1, instructionCode);
             }
 
             instruction(_bus, _registers);
+            
+            if (instructionCode is Opcodes.BRK or Opcodes.RTI)
+            {
+                irqEnabledBeforeInstruction = !_registers.GetInterruptDisableFlag();
+            }
+            
+            _irqPending = _bus.Irq && irqEnabledBeforeInstruction;
         }
 
         private byte Fetch()

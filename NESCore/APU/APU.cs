@@ -14,9 +14,12 @@ namespace NESCore.APU
         private bool _latch;
         private uint _counter;
         private int _counterResetDelay = -1;
-        private bool _clearIrqBit;
         private bool _4StepMode = true;
         private bool _irqInhibit;
+        
+        private bool _frameIrq; // $4015 bit 6
+        private bool _frameIrqOut;
+        private bool _frameIrqClear;
 
         private byte _status;
         
@@ -44,11 +47,18 @@ namespace NESCore.APU
             _dmcChannel = new DmcChannel(address => MemoryRead?.Invoke(address) ?? 0, cycles => StallCpu?.Invoke(cycles));
         }
         
-        public bool IrqFlag => (_status & STATUS_FRAME_COUNTER_FLAG) != 0 || _dmcChannel.IrqFlag;
+        public bool IrqFlag => _frameIrqOut || _dmcChannel.IrqFlag;
 
         public void Tick()
         {
-            _latch = !_latch;
+            if (_latch && _frameIrqClear)
+            {
+                _frameIrqClear = false;
+                _frameIrq = false;
+                _frameIrqOut = false;
+            }
+            
+            _latch = !_latch; // false = GET, true = PUT
 
             _triangleChannel.Tick();
             _noiseChannel.Tick();
@@ -60,13 +70,8 @@ namespace NESCore.APU
                 _pulseChannel2.Tick();
             }
             
-            if (_clearIrqBit && !_latch)
-            {
-                _status = unchecked((byte)(_status & (byte)~STATUS_FRAME_COUNTER_FLAG));
-                _clearIrqBit = false;
-            }
             
-            _counter++;
+            
             if (_counterResetDelay > 0)
             {
                 _counterResetDelay--;
@@ -74,29 +79,48 @@ namespace NESCore.APU
                 {
                     _counter = 0;
                     _counterResetDelay = -1;
+                    if (!_4StepMode)
+                    {
+                        ClockHalfFrame();
+                        ClockQuarterFrame();
+                    }
+                }
+                else
+                {
+                    _counter++;
                 }
             }
-            
-            // IRQ only happens in 4-step mode, when IRQs are not inhibited
+            else
+            {
+                _counter++;
+            }
+
             if (_4StepMode)
             {
                 if (_counter is 7457 or 22371)
                 {
                     ClockQuarterFrame();
                 }
-                else if (_counter is 14913 or 29829)
+                else if (_counter is 14913)
                 {
                     ClockQuarterFrame();
                     ClockHalfFrame();
                 }
-                
-                if (_counter is 29828 or 29829 or 29830 && !_irqInhibit)
+                else if (_counter == 29828)
                 {
-                    _status |= STATUS_FRAME_COUNTER_FLAG; // No auto-ACK from the interrupt handler. F bit stays on until it is cleared manually!
+                    _frameIrq = true;
                 }
-
-                if (_counter >= 29830)
+                else if (_counter == 29829)
                 {
+                    ClockQuarterFrame();
+                    ClockHalfFrame();
+                    _frameIrq = true;
+                    if (!_irqInhibit) _frameIrqOut = true;
+                }
+                else if (_counter == 29830)
+                {
+                    _frameIrq = !_irqInhibit;
+                    if (!_irqInhibit) _frameIrqOut = true;
                     _counter = 0;
                 }
             }
@@ -111,7 +135,7 @@ namespace NESCore.APU
                     ClockQuarterFrame();
                     ClockHalfFrame();
                 }
-                
+
                 if (_counter >= 37282)
                 {
                     _counter = 0;
@@ -150,16 +174,19 @@ namespace NESCore.APU
         {
             if (address == 0x4015)
             {
-                var result = _status;
+                byte result = 0;
                 if (_pulseChannel1.LengthCounter > 0) result |= 0x01;
                 if (_pulseChannel2.LengthCounter > 0) result |= 0x02;
                 if (_triangleChannel.LenghtCounter > 0) result |= 0x04;
                 if (_noiseChannel.LengthCounter > 0) result |= 0x08;
                 if (_dmcChannel.BytesRemaining > 0) result |= 0x10;
+                if (_frameIrq) result |= 0x40;
                 if (_dmcChannel.IrqFlag) result |= 0x80;
-                _clearIrqBit = true; // clear the frame counter bit on the next odd cycle
+
+                _frameIrqClear = true;
                 return result;
             }
+
             
             _logger.Debug("Read from APU address 0x{Address:X4} is ignored", address);
             return 0;
@@ -220,7 +247,9 @@ namespace NESCore.APU
                 _irqInhibit = (data & 0b01000000) > 0;
                 if (_irqInhibit)
                 {
-                    _status &= unchecked((byte)~STATUS_FRAME_COUNTER_FLAG);
+                    _frameIrq = false;
+                    _frameIrqOut = false;
+                    _frameIrqClear = false;
                 }
                 // "When the write occurs with the bit 7 (M bit) set, both Quarter frame and Half frame clocks are also generated."
                 // "The external synchronization mode (M bit) exists to provide a way for synchronization with the external timing source; in NES' case, it's the Vblank NMI."
@@ -228,13 +257,7 @@ namespace NESCore.APU
                 // "When the mode is disabled, the frame counter counts its own ≈60Hz cycle that is not synchronized with the Vsync signal from PPU."
                 // "When it's enabled, it expects the CPU to manually synchronize the internal counter with the external timing source that the CPU uses."
                 
-                _counterResetDelay = 3;
-
-                if (!_4StepMode)
-                {
-                    ClockHalfFrame();
-                    ClockQuarterFrame();
-                }
+                _counterResetDelay = _latch ? 3 : 4;
                 
                 return;
             }
@@ -258,16 +281,17 @@ namespace NESCore.APU
             _triangleChannel.TickLinearCounter();
             _noiseChannel.TickEnvelope();
         } 
-
+        
         internal void SaveState(SaveState.StateWriter w)
         {
             w.Write(_latch);
             w.WriteUInt(_counter);
             w.Write(_counterResetDelay);
-            w.Write(_clearIrqBit);
+            w.Write(_frameIrqClear);
             w.Write(_4StepMode);
             w.Write(_irqInhibit);
-            w.Write(_status);
+            w.Write(_frameIrq);
+            w.Write(_frameIrqOut);
             w.WriteDouble(_sampleTimer);
             w.WriteUInt((uint)_sampleIndex);
             w.WriteFloat(_prevInput);
@@ -284,10 +308,11 @@ namespace NESCore.APU
             _latch = r.ReadBool();
             _counter = r.ReadUInt();
             _counterResetDelay = r.ReadInt();
-            _clearIrqBit = r.ReadBool();
+            _frameIrqClear = r.ReadBool();
             _4StepMode = r.ReadBool();
             _irqInhibit = r.ReadBool();
-            _status = r.ReadByte();
+            _frameIrq = r.ReadBool();
+            _frameIrqOut = r.ReadBool();
             _sampleTimer = r.ReadDouble();
             _sampleIndex = (int)r.ReadUInt();
             _prevInput = r.ReadFloat();
