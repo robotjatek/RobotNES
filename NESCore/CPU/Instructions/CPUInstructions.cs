@@ -335,7 +335,7 @@
                 // do a dummy read if a page cross occured
                 if (ReadModifyWriteDummyAddress.HasValue)
                 {
-                    bus.Read(ReadModifyWriteDummyAddress.Value);
+                    Value = bus.Read(ReadModifyWriteDummyAddress.Value);
                 }
                 
                 bus.Write(Address, Value);
