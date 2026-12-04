@@ -299,5 +299,23 @@
             var addressingResult = AddressingAbsoluteAddressOnly(bus, registers);
             bus.Write(addressingResult.Address, SAX(registers.A, registers.X));
         }
+
+        /// <summary>
+        /// M AND SP -> A, X, SP
+        /// </summary>
+        /// <param name="value"></param>
+        /// <param name="registers"></param>
+        private static void LAE(byte value, IRegisters registers)
+        {
+            var and = (byte)(value & registers.SP);
+            registers.SP = and;
+            LAX(and, registers);
+        }
+        
+        private static void LAE_ABS_Y(IBUS bus, IRegisters registers)
+        {
+            var addressingResult = AddressingAbsoluteY(bus, registers);
+            LAE(addressingResult.Value, registers);
+        }
     }
 }

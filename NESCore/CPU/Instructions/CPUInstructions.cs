@@ -13,9 +13,6 @@
 
             for (var i = 0; i < instructions.Length; i++)
             {
-                //Sets up the instructionset to throw on an unknown instruction
-                var opcode = (byte)i;
-                //instructions[i] = (_, registers) => throw new NotImplementedException($"Unknown instruction 0x{opcode:X2}@0x{registers.PC - 1:X4}");
                 instructions[i] = NOP;
             }
 
@@ -268,12 +265,14 @@
             instructions[Opcodes.ANE_IMM] = ANE_IMM;
             instructions[Opcodes.LXA_IMM] = LXA_IMM;
             instructions[Opcodes.AXS_IMM] = AXS_IMM;
+
+            instructions[Opcodes.LAE] = LAE_ABS_Y;
         }
 
         // Burn one-cycle reading from the bus at the current PC without incrementing it
         private static void IdleCycle(IBUS bus, IRegisters registers)
         {
-            bus.Read((ushort)(registers.PC));
+            bus.Read(registers.PC);
         }
 
         private static ushort Fetch16(IBUS bus, IRegisters registers)
