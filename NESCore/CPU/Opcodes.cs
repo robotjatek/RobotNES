@@ -51,6 +51,16 @@
         public const int SAX_ZERO = 0x87;
         public const int SAX_ZERO_Y = 0x97;
         public const int SAX_ABS = 0x8F;
+
+        public const int ANC_IMM_0B = 0x0B;
+        public const int ANC_IMM_2B = 0x2B;
+        public const int ASR_IMM = 0x4B;
+        public const int ARR_IMM = 0x6B;
+        public const int ANE_IMM = 0x8B;
+        public const int LXA_IMM = 0xAB;
+        public const int AXS_IMM = 0xCB;
+        
+        public const int LAE = 0xBB;
         #endregion
 
         #region Transfer
