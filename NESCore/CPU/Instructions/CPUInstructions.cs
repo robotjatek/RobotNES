@@ -260,6 +260,9 @@
             instructions[Opcodes.RRA_ZERO_X] = RRA_ZERO_X;
             instructions[Opcodes.RRA_ABS_Y] = RRA_ABS_Y;
             instructions[Opcodes.RRA_ABS_X] = RRA_ABS_X;
+
+            instructions[Opcodes.ANC_IMM_0B] = ANC_IMM;
+            instructions[Opcodes.ANC_IMM_2B] = ANC_IMM;
         }
 
         // Burn one-cycle reading from the bus at the current PC without incrementing it

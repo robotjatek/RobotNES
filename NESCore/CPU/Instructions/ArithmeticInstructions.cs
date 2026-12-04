@@ -6,7 +6,7 @@
         {
             var result = registers.A + operand;
 
-            if (registers.GetCarryFlag() == true)
+            if (registers.GetCarryFlag())
             {
                 result++;
             }
@@ -14,7 +14,9 @@
             registers.SetCarryFlag(result > 255);
             registers.SetZeroFlag(((byte)result) == 0);
             registers.SetNegativeFlag((result & 0x80) > 0);
-            var overflow = ((registers.A ^ result) & (operand ^ result) & 0x80) > 0; //checks if the two operands and the result have differing sign bits.  If they do, the operation resulted in an overflow
+            var overflow =
+                ((registers.A ^ result) & (operand ^ result) & 0x80) >
+                0; //checks if the two operands and the result have differing sign bits.  If they do, the operation resulted in an overflow
             registers.SetOverflowFlag(overflow);
 
             registers.A = (byte)result;
@@ -321,7 +323,7 @@
         {
             var addressingResult = AddressingIndirectY(bus, registers);
             ISB(addressingResult, bus, registers);
-            
+
         }
 
         private static void ISB_ZERO_X(IBUS bus, IRegisters registers)
@@ -532,6 +534,21 @@
         {
             var addressingResult = AddressingAbsoluteX(bus, registers);
             RRA(addressingResult, bus, registers);
+        }
+
+        private static void ANC(byte mask, IRegisters registers)
+        {
+            var value = (byte)(mask & registers.A);
+            registers.A = value;
+            registers.SetZeroFlag(value == 0);
+            registers.SetNegativeFlag((sbyte)value < 0);
+            registers.SetCarryFlag(registers.GetNegativeFlag());
+        }
+        
+        private static void ANC_IMM(IBUS bus, IRegisters registers)
+        {
+            var operand = AddressingImmediate(bus, registers).Value;
+            ANC(operand, registers);
         }
     }
 }
