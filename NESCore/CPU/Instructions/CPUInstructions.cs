@@ -265,7 +265,7 @@
         // Burn one-cycle reading from the bus at the current PC without incrementing it
         private static void IdleCycle(IBUS bus, IRegisters registers)
         {
-            bus.Read((ushort)(registers.PC - 1));
+            bus.Read((ushort)(registers.PC));
         }
 
         private static ushort Fetch16(IBUS bus, IRegisters registers)
@@ -335,7 +335,7 @@
                 // do a dummy read if a page cross occured
                 if (ReadModifyWriteDummyAddress.HasValue)
                 {
-                    bus.Read(ReadModifyWriteDummyAddress.Value);
+                    Value = bus.Read(ReadModifyWriteDummyAddress.Value);
                 }
                 
                 bus.Write(Address, Value);
