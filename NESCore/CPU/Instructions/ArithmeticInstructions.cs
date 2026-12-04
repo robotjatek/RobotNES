@@ -550,5 +550,24 @@
             var operand = AddressingImmediate(bus, registers).Value;
             ANC(operand, registers);
         }
+
+        private static void ASR(byte mask, IRegisters registers)
+        {
+            var and = (byte)(mask & registers.A);
+            var value = (byte)(and >> 1);
+            registers.A = value;
+            registers.SetZeroFlag(value == 0);
+            registers.SetNegativeFlag((value & 0x80) != 0);
+            registers.SetCarryFlag((and & 0x01) != 0); // carry is calculated BEFORE shifting
+        }
+
+        /// <summary>
+        ///  Bitwise AND A with the immediate byte, then logical shift right by 1 
+        /// </summary>
+        private static void ASR_IMM(IBUS bus, IRegisters registers)
+        {
+            var operand = AddressingImmediate(bus, registers).Value;
+            ASR(operand, registers);
+        }
     }
 }

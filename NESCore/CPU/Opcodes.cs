@@ -54,6 +54,8 @@
 
         public const int ANC_IMM_0B = 0x0B;
         public const int ANC_IMM_2B = 0x2B;
+
+        public const int ASR_IMM = 0x4B;
         #endregion
 
         #region Transfer
