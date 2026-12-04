@@ -569,5 +569,27 @@
             var operand = AddressingImmediate(bus, registers).Value;
             ASR(operand, registers);
         }
+
+        private static void ARR(byte mask, IRegisters registers)
+        {
+            var and = (byte)(registers.A & mask);
+            var value = (byte)((and >> 1) | (registers.GetCarryFlag() ? 0x80 : 0));
+            registers.A = value;
+            
+            // NesDev: "N[egative] and Z[ero] are normal, but C[arry] is bit 6 and [o]V[erflow] is bit 6 xor bit 5."
+            registers.SetNegativeFlag((value & 0x80) > 0);
+            registers.SetZeroFlag(value == 0);
+            registers.SetCarryFlag((value & 0x40) != 0);
+            registers.SetOverflowFlag((((value >> 6) ^ (value >> 5)) & 1) != 0);
+        }
+        
+        /// <summary>
+        /// AND + ROR
+        /// </summary>
+        private static void ARR_IMM(IBUS bus, IRegisters registers)
+        {
+            var operand = AddressingImmediate(bus, registers).Value;
+            ARR(operand, registers);
+        }
     }
 }
