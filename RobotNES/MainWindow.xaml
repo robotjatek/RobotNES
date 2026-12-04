@@ -86,13 +86,24 @@
                       local:EventCommand.Command="{Binding OpenFileCommand}"
                       local:EventCommand.RequiresRowHit="True"
                       local:EventCommand.CommandParameter="{local:BindingHelperBinding {Binding SelectedItem}}">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Supported}" Value="False">
+                                <Setter Property="Foreground" Value="Red"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListView.ItemContainerStyle>
+                
+                
                 <!-- Double-click -> command via the EventCommand attached property. WPF has no
                      double-click InputBinding gesture and won't bind attached properties directly,
                      so the parameter rides a Freezable (BindingHelper) that inherits DataContext. -->
                 <ListView.View>
                     <GridView>
                         <GridViewColumn Header="Name" Width="Auto" DisplayMemberBinding="{Binding Name}"/>
-                        <GridViewColumn Header="Path" Width="Auto" DisplayMemberBinding="{Binding Path}"/>
+                        <GridViewColumn Header="Mapper" Width="Auto" DisplayMemberBinding="{Binding Mapper}" />
                     </GridView>
                 </ListView.View>
             </ListView>
