@@ -616,5 +616,32 @@
             var operand = AddressingImmediate(bus, registers).Value;
             ANE(operand, registers);
         }
+
+        /// <summary>
+        /// (A OR CONST) AND oper -> A -> X
+        /// </summary>
+        /// <param name="operand"></param>
+        /// <param name="registers"></param>
+        private static void LXA(byte operand, IRegisters registers)
+        {
+            // Same story with ANE: NES "magic" constant is FF, so omitting
+            // var value = registers.A | 0xff & operand;
+            registers.A = operand;
+            registers.X = operand;
+            
+            registers.SetZeroFlag(operand == 0);
+            registers.SetNegativeFlag((operand & 0x80) > 0);
+        }
+        
+        /// <summary>
+        /// (A OR CONST) AND oper -> A -> X
+        /// </summary>
+        /// <param name="bus"></param>
+        /// <param name="registers"></param>
+        private static void LXA_IMM(IBUS bus, IRegisters registers)
+        {
+            var operand = AddressingImmediate(bus, registers).Value;
+            LXA(operand, registers);
+        }
     }
 }
