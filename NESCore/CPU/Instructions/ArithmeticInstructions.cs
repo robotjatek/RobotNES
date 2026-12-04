@@ -591,5 +591,30 @@
             var operand = AddressingImmediate(bus, registers).Value;
             ARR(operand, registers);
         }
+
+        private static void ANE(byte operand, IRegisters registers)
+        {
+            // Other known name is TAX or XAA
+            // The formula varies from one CPU manufacturers to another.
+            // On the NES the "magic" number seems to be "FF" (though revisions differ) so the formula is like:
+            // var value = (byte)((registers.A | 0xFF) & registers.X & operand);
+            // The first part then always yield 0xff, so I omitted it from the calculation
+            var value = (byte)(registers.X & operand);
+            registers.A = value;
+            
+            registers.SetNegativeFlag((value & 0x80) != 0);
+            registers.SetZeroFlag(value == 0);
+        }
+
+        /// <summary>
+        /// (X & operand)
+        /// </summary>
+        /// <param name="bus"></param>
+        /// <param name="registers"></param>
+        private static void ANE_IMM(IBUS bus, IRegisters registers)
+        {
+            var operand = AddressingImmediate(bus, registers).Value;
+            ANE(operand, registers);
+        }
     }
 }
