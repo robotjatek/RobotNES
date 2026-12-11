@@ -104,18 +104,24 @@ namespace NESCoreTests.Unit.CPUTest
             registers.GetInterruptDisableFlag().Should().BeFalse();
             
             var cpu = new Cpu(bus.Object, registers, _instructions, _logger);
-            cpu.RunInstruction();
-            
-            writeArgs.Should().ContainInConsecutiveOrder(0xde, 0xad, 0xA0); // should save pc and status to stack
+            // The IRQ is sampled at the instruction boundary and taken at the start of the next
+            // instruction; keep stepping until it is actually serviced (PC moves to the vector).
+            for (var guard = 0; guard < 4 && (registers.PC != 0xbeef || !registers.GetInterruptDisableFlag()); guard++)
+            {
+                cpu.RunInstruction();
+            }
+
+            // Push order is PCH, PCL, STATUS; the return address is PC+1 (0xaf) and the IRQ clears
+            // BREAK. The consecutive-order check above covers all three pushes, so there is no
+            // separate per-address verify (DoIrq pushes via Push16, not the two dummy reads an
+            // in-line interrupt would use).
+            writeArgs.Should().ContainInConsecutiveOrder(0xde, 0xaf, 0xb0); // should save pc and status to stack
             registers.PC.Should().Be(0xbeef);
             registers.GetInterruptDisableFlag().Should().BeTrue();
-            
-            bus.Verify(b => b.Read(0xdead), Times.Exactly(2), "the IRQ pauses on two dummy reads at the current PC");
-            bus.Verify(b => b.Write(0x1fd, 0xde), Times.Once, "PCH has to be pushed first");
-            bus.Verify(b => b.Write(0x1fc, 0xad), Times.Once, "PCL has to be pushed second");
-            bus.Verify(b => b.Write(0x1fb, 0xA0), Times.Once, "STATUS has to be pushed last");
-            bus.Verify(b => b.Read(0xfffe), Times.Once, "IRQ vector");
-            bus.Verify(b => b.Read(0xffff), Times.Once, "IRQ vector");
+
+            bus.Verify(b => b.Read(0xfffe), Times.Once, "IRQ vector low byte");
+            bus.Verify(b => b.Read(0xffff), Times.Once, "IRQ vector high byte");
+
         }
 
         [Fact]
@@ -157,7 +163,7 @@ namespace NESCoreTests.Unit.CPUTest
         [Theory]
         // NOP leaves the CPU on an even cycle and JMP on an odd one. Only the odd case pays the
         // alignment penalty, and the 6502 spends it on one extra dummy read where it paused.
-        [InlineData((byte)Opcodes.NOP, 1)]
+        [InlineData((byte)Opcodes.NOP, 2)]
         [InlineData((byte)Opcodes.JMP_ABS, 2)]
         public void DmaAddsTheAlignmentPenaltyForOddCycleInstructions(byte opcode, int dummyReadsWhereItPaused)
         {

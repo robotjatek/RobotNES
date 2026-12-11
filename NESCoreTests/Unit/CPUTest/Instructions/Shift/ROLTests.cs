@@ -237,7 +237,8 @@ namespace NESCoreTests.Unit.CPUTest.Instructions.Shift
         public void ROL_ABS_X()
         {
             var bus = new Mock<IBUS>();
-            bus.SetupSequence(b => b.Read(It.IsAny<UInt16>())).Returns(0xad).Returns(0xde).Returns(4);
+            // ABS_X read-modify-write re-reads the operand address (write-before-write).
+            bus.SetupSequence(b => b.Read(It.IsAny<UInt16>())).Returns(0xad).Returns(0xde).Returns(4).Returns(4);
             var registers = new Mock<IRegisters>();
             registers.SetupAllProperties();
             registers.Object.X = 10;

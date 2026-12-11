@@ -1628,7 +1628,8 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
             bus.SetupSequence(b => b.Read(It.IsAny<ushort>()))
                 .Returns(0xad)
                 .Returns(0xde)
-                .Returns(15); //value at 0xdead
+                .Returns(15) //value at 0xdead
+                .Returns(15); // ABS_X read-modify-write re-reads the operand (write-before-write)
 
             var registers = new Mock<IRegisters>();
             registers.SetupAllProperties();
@@ -1652,7 +1653,8 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
             bus.SetupSequence(b => b.Read(It.IsAny<ushort>()))
                 .Returns(0xad)
                 .Returns(0xde)
-                .Returns(15); //value at 0xdead
+                .Returns(15) //value at 0xdead
+                .Returns(15); // ABS_Y read-modify-write re-reads the operand (write-before-write)
 
             var registers = new Mock<IRegisters>();
             registers.SetupAllProperties();
@@ -1683,7 +1685,9 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
                 .Returns(10)  // param
                 .Returns(0xad) //low address
                 .Returns(0xde) // high address
-                .Returns(15); // value at location final location
+                .Returns(15) // value at location final location
+                .Returns(15) // IND_Y read-modify-write read-back
+                .Returns(15); // IND_Y write-before-write dummy
 
             var dcp = Instructions[Opcodes.DCP_IND_Y];
             dcp(bus.Object, registers.Object);
@@ -1793,7 +1797,9 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
                 .Returns(10)  // param
                 .Returns(0xad) //low address
                 .Returns(0xde) // high address
-                .Returns(15); // value at location final location
+                .Returns(15) // value at location final location
+                .Returns(15) // IND_Y read-modify-write read-back
+                .Returns(15); // IND_Y write-before-write dummy
 
             var isb = Instructions[Opcodes.ISB_IND_Y];
             isb(bus.Object, registers.Object);
@@ -1844,7 +1850,8 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
             bus.SetupSequence(b => b.Read(It.IsAny<ushort>()))
                 .Returns(0xad)
                 .Returns(0xde)
-                .Returns(15); //value at 0xdead
+                .Returns(15) //value at 0xdead
+                .Returns(15); // ABS_Y read-modify-write re-reads the operand (write-before-write)
 
             var registers = new Mock<IRegisters>();
             registers.Setup(r => r.GetCarryFlag()).Returns(true);
@@ -1871,7 +1878,8 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
             bus.SetupSequence(b => b.Read(It.IsAny<ushort>()))
                 .Returns(0xad)
                 .Returns(0xde)
-                .Returns(15); //value at 0xdead
+                .Returns(15) //value at 0xdead
+                .Returns(15); // ABS_X read-modify-write re-reads the operand (write-before-write)
 
             var registers = new Mock<IRegisters>();
             registers.Setup(r => r.GetCarryFlag()).Returns(true);
@@ -1972,7 +1980,9 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
                 .Returns(10)  // param
                 .Returns(0xad) //low address
                 .Returns(0xde) // high address
-                .Returns(8); // value at location final location
+                .Returns(8) // value at location final location
+                .Returns(8) // IND_Y read-modify-write read-back
+                .Returns(8); // IND_Y write-before-write dummy
 
             var slo = Instructions[Opcodes.SLO_IND_Y];
             slo(bus.Object, registers.Object);
@@ -2014,7 +2024,8 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
             bus.SetupSequence(b => b.Read(It.IsAny<ushort>()))
                 .Returns(0xad)
                 .Returns(0xde)
-                .Returns(8); //value at 0xdead
+                .Returns(8) //value at 0xdead
+                .Returns(8); // ABS_Y read-modify-write re-reads the operand (write-before-write)
 
             var registers = new Mock<IRegisters>();
             registers.SetupAllProperties();
@@ -2036,7 +2047,8 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
             bus.SetupSequence(b => b.Read(It.IsAny<ushort>()))
                 .Returns(0xad)
                 .Returns(0xde)
-                .Returns(8); //value at 0xdead
+                .Returns(8) //value at 0xdead
+                .Returns(8); // ABS_X read-modify-write re-reads the operand (write-before-write)
 
             var registers = new Mock<IRegisters>();
             registers.SetupAllProperties();
@@ -2132,7 +2144,9 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
                 .Returns(10)  // param
                 .Returns(0xad) //low address
                 .Returns(0xde) // high address
-                .Returns(8); // value at location final location
+                .Returns(8) // value at location final location
+                .Returns(8) // IND_Y read-modify-write read-back
+                .Returns(8); // IND_Y write-before-write dummy
 
             var rla = Instructions[Opcodes.RLA_IND_Y];
             rla(bus.Object, registers.Object);
@@ -2174,7 +2188,8 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
             bus.SetupSequence(b => b.Read(It.IsAny<ushort>()))
                 .Returns(0xad)
                 .Returns(0xde)
-                .Returns(8); //value at 0xdead
+                .Returns(8) //value at 0xdead
+                .Returns(8); // ABS_Y read-modify-write re-reads the operand (write-before-write)
 
             var registers = new Mock<IRegisters>();
             registers.SetupAllProperties();
@@ -2196,7 +2211,8 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
             bus.SetupSequence(b => b.Read(It.IsAny<ushort>()))
                 .Returns(0xad)
                 .Returns(0xde)
-                .Returns(8); //value at 0xdead
+                .Returns(8) //value at 0xdead
+                .Returns(8); // ABS_X read-modify-write re-reads the operand (write-before-write)
 
             var registers = new Mock<IRegisters>();
             registers.SetupAllProperties();
@@ -2292,7 +2308,9 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
                 .Returns(10)  // param
                 .Returns(0xad) //low address
                 .Returns(0xde) // high address
-                .Returns(8); // value at location final location
+                .Returns(8) // value at location final location
+                .Returns(8) // IND_Y read-modify-write read-back
+                .Returns(8); // IND_Y write-before-write dummy
 
             var sre = Instructions[Opcodes.SRE_IND_Y];
             sre(bus.Object, registers.Object);
@@ -2334,7 +2352,8 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
             bus.SetupSequence(b => b.Read(It.IsAny<ushort>()))
                 .Returns(0xad)
                 .Returns(0xde)
-                .Returns(8); //value at 0xdead
+                .Returns(8) //value at 0xdead
+                .Returns(8); // ABS_Y read-modify-write re-reads the operand (write-before-write)
 
             var registers = new Mock<IRegisters>();
             registers.SetupAllProperties();
@@ -2356,7 +2375,8 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
             bus.SetupSequence(b => b.Read(It.IsAny<ushort>()))
                 .Returns(0xad)
                 .Returns(0xde)
-                .Returns(8); //value at 0xdead
+                .Returns(8) //value at 0xdead
+                .Returns(8); // ABS_X read-modify-write re-reads the operand (write-before-write)
 
             var registers = new Mock<IRegisters>();
             registers.SetupAllProperties();
@@ -2452,7 +2472,9 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
                 .Returns(10)  // param
                 .Returns(0xad) //low address
                 .Returns(0xde) // high address
-                .Returns(8); // value at location final location
+                .Returns(8) // value at location final location
+                .Returns(8) // IND_Y read-modify-write read-back
+                .Returns(8); // IND_Y write-before-write dummy
 
             var rra = Instructions[Opcodes.RRA_IND_Y];
             rra(bus.Object, registers.Object);
@@ -2494,7 +2516,8 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
             bus.SetupSequence(b => b.Read(It.IsAny<ushort>()))
                 .Returns(0xad)
                 .Returns(0xde)
-                .Returns(8); //value at 0xdead
+                .Returns(8) //value at 0xdead
+                .Returns(8); // ABS_Y read-modify-write re-reads the operand (write-before-write)
 
             var registers = new Mock<IRegisters>();
             registers.SetupAllProperties();
@@ -2516,7 +2539,8 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
             bus.SetupSequence(b => b.Read(It.IsAny<ushort>()))
                 .Returns(0xad)
                 .Returns(0xde)
-                .Returns(8); //value at 0xdead
+                .Returns(8) //value at 0xdead
+                .Returns(8); // ABS_X read-modify-write re-reads the operand (write-before-write)
 
             var registers = new Mock<IRegisters>();
             registers.SetupAllProperties();

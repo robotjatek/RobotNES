@@ -169,7 +169,8 @@ namespace NESCoreTests.Unit.CPUTest.Instructions.Shift
             bus.SetupSequence(b => b.Read(It.IsAny<ushort>()))
                 .Returns(0xad)
                 .Returns(0xde)
-                .Returns(4); // Original value
+                .Returns(4) // Original value
+                .Returns(4); // ABS_X read-modify-write re-reads the operand (write-before-write)
             var registers = new Mock<IRegisters>();
             registers.SetupAllProperties();
             registers.Object.X = 10;

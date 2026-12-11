@@ -274,7 +274,9 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
         public void DEC_ABS_X()
         {
             var bus = new Mock<IBUS>();
-            bus.SetupSequence(b => b.Read(It.IsAny<ushort>())).Returns(0xad).Returns(0xde).Returns(10);
+            // ABS_X read-modify-write re-reads the operand address (write-before-write), so the
+            // operand read appears twice.
+            bus.SetupSequence(b => b.Read(It.IsAny<ushort>())).Returns(0xad).Returns(0xde).Returns(10).Returns(10);
 
             var registers = new Mock<IRegisters>();
             registers.SetupAllProperties();
@@ -417,7 +419,9 @@ namespace NESCoreTests.Unit.CPUTest.Instructions
         public void INC_ABS_X()
         {
             var bus = new Mock<IBUS>();
-            bus.SetupSequence(b => b.Read(It.IsAny<ushort>())).Returns(0xad).Returns(0xde).Returns(10);
+            // ABS_X read-modify-write re-reads the operand address (write-before-write), so the
+            // operand read appears twice.
+            bus.SetupSequence(b => b.Read(It.IsAny<ushort>())).Returns(0xad).Returns(0xde).Returns(10).Returns(10);
 
             var registers = new Mock<IRegisters>();
             registers.SetupAllProperties();
